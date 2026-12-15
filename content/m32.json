@@ -1,0 +1,332 @@
+{
+ "id": "3.2",
+ "go": 3,
+ "slug": "honest-benchmarking-and-dequantization",
+ "title": "Honest benchmarking and classical surrogates",
+ "minutes": 50,
+ "tag": "Research brief",
+ "systems": [
+  "learn",
+  "apply",
+  "data"
+ ],
+ "summary": "A quantum model is evidence of advantage only if tuned classical methods cannot match it. This brief gives a benchmarking protocol and shows how trained quantum models can be replaced by classical surrogates.",
+ "outcomes": [
+  "design a fair comparison between a quantum and a classical model",
+  "explain dequantization and classical surrogates",
+  "build a Fourier surrogate of a trained quantum model",
+  "write a limitations paragraph for a QML study"
+ ],
+ "narration_en": "Suppose your hybrid model reaches ninety-six percent accuracy. Is that a quantum result? Three checks decide. First, the baseline: train classical models with a similar budget and proper tuning, on the same data splits. Second, ablation: replace the quantum layer with a small classical layer of equal size, or with random features, and see whether accuracy changes. Third, the surrogate test. A trained variational model is a Fourier series with a limited set of frequencies. If that set is small, a classical computer can fit the same function from a modest number of samples and then make all future predictions without the quantum device. More broadly, dequantization means finding a classical algorithm that performs as well as a proposed quantum one; it has overturned several famous speed-up claims. None of this is bad news. A model that survives these checks is interesting. One that fails them was never a quantum result.",
+ "narration_ar": "افترض أن نموذجك الهجين بلغ دقة ستة وتسعين بالمئة. هل هذه نتيجة كمومية؟ ثلاثة فحوص تحسم الأمر. الأول خط الأساس: درّب نماذج تقليدية بميزانية مماثلة وضبط سليم على تقسيمات البيانات نفسها. الثاني الاستئصال: استبدل بالطبقة الكمومية طبقة تقليدية صغيرة بالحجم نفسه أو سمات عشوائية وانظر هل تتغير الدقة. الثالث اختبار البديل: النموذج التغايري المدرَّب سلسلة فورييه بمجموعة محدودة من الترددات، فإن كانت المجموعة صغيرة استطاع حاسوب تقليدي مطابقة الدالة نفسها من عدد معتدل من العينات ثم إجراء كل التنبؤات اللاحقة بلا جهاز كمومي. وبصورة أعم، نزع الكمومية يعني إيجاد خوارزمية تقليدية تؤدي أداء خوارزمية كمومية مقترحة، وقد أسقط ادعاءات تسريع شهيرة. وليس في ذلك خبر سيئ: النموذج الذي يجتاز هذه الفحوص مثير للاهتمام، والذي يخفق فيها لم يكن نتيجة كمومية أصلاً.",
+ "diagram": {
+  "title": "Three checks before claiming a quantum result",
+  "caption": "Baseline, ablation and surrogate: a claim must survive all three.",
+  "nodes": [
+   {
+    "id": "res",
+    "label": "Your result",
+    "sub": "a trained hybrid model",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Accuracy or error of the quantum or hybrid model on held-out data, over several seeds."
+   },
+   {
+    "id": "abl",
+    "label": "Ablation",
+    "sub": "swap out the quantum layer",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Replace the circuit by a classical layer of the same width, or by frozen random features. If nothing changes, the circuit did nothing."
+   },
+   {
+    "id": "base",
+    "label": "Tuned baselines",
+    "sub": "same data, same budget",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Gradient-boosted trees, SVMs, small neural networks, with hyperparameter search. Untuned baselines are the commonest flaw."
+   },
+   {
+    "id": "sur",
+    "label": "Classical surrogate",
+    "sub": "fit the model's Fourier series",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Sample the trained model, fit a classical model with the same frequencies. If it matches, predictions no longer need a quantum device."
+   },
+   {
+    "id": "claim",
+    "label": "Claim",
+    "sub": "what you may write",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "'Matches classical performance with N parameters' is honest. 'Quantum advantage' needs all checks plus a scaling argument."
+   },
+   {
+    "id": "deq",
+    "label": "Dequantization",
+    "sub": "classical algorithm found",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Tang (2019) and others showed several QML speed-ups disappear when the classical algorithm gets comparable data access."
+   }
+  ],
+  "edges": [
+   {
+    "from": "res",
+    "to": "base",
+    "label": "compare"
+   },
+   {
+    "from": "res",
+    "to": "abl",
+    "label": "test"
+   },
+   {
+    "from": "res",
+    "to": "sur",
+    "label": "test"
+   },
+   {
+    "from": "base",
+    "to": "claim",
+    "label": "limits"
+   },
+   {
+    "from": "sur",
+    "to": "claim",
+    "label": "limits"
+   },
+   {
+    "from": "deq",
+    "to": "claim",
+    "label": "threatens"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "res"
+    ],
+    "text": "Start from a result on held-out data, several seeds."
+   },
+   {
+    "focus": [
+     "res",
+     "base"
+    ],
+    "text": "Compare with tuned classical models on the same splits.",
+    "edges": [
+     [
+      "res",
+      "base"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "res",
+     "abl"
+    ],
+    "text": "Remove the quantum layer: does it matter?",
+    "edges": [
+     [
+      "res",
+      "abl"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "res",
+     "sur"
+    ],
+    "text": "Fit a classical surrogate to the trained model.",
+    "edges": [
+     [
+      "res",
+      "sur"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "base",
+     "sur",
+     "claim"
+    ],
+    "text": "What survives decides what you may claim.",
+    "edges": [
+     [
+      "sur",
+      "claim"
+     ],
+     [
+      "base",
+      "claim"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "deq",
+     "claim"
+    ],
+    "text": "Others will try to dequantize it; try first.",
+    "edges": [
+     [
+      "deq",
+      "claim"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The problem",
+   "html": "<p>A literature survey in Bowles et al. (2024) found that about 40% of sampled QML papers claimed a quantum model outperformed a classical one, and only about 4% reported that it did not. Their own controlled study found the opposite pattern. The gap comes from experimental design, not from quantum mechanics.</p>"
+  },
+  {
+   "heading": "A benchmarking protocol",
+   "html": "<ol><li>Fix train/validation/test splits before any modelling; for time series split by time.</li><li>Tune every model, classical and quantum, with the same search budget.</li><li>Report mean and spread over at least 5 seeds.</li><li>Include a parameter-matched classical model and a strong off-the-shelf one.</li><li>Ablate the quantum layer.</li><li>State qubits, depth, shots, simulator or hardware, and noise model.</li><li>Publish code and seeds.</li></ol>"
+  },
+  {
+   "heading": "Classical surrogates",
+   "html": "<p>A model with encoding repeated L times per feature is f(x) = Σ c<sub>ω</sub> e<sup>iωx</sup> with integer frequencies up to L. Sample f at enough points, solve a least-squares problem for the c<sub>ω</sub>, and you have a classical copy (Schreiber, Eisert and Meyer, 2023). With d features the number of frequencies is (2L + 1)<sup>d</sup>, so surrogates are cheap for low d or L; random Fourier features extend the idea (Landman et al., 2022).</p>"
+  },
+  {
+   "heading": "Open questions",
+   "html": "<p>Surrogates remove the quantum device at <i>inference</i>; is training still easier with it? For which encodings does the frequency set grow too fast for any classical surrogate, while training stays feasible? Can we certify non-simulability rather than fail to find a simulator? These define a research programme, not a dead end.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 2,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>The quantum model has 4 frequencies. How many surrogate frequencies and how few samples reproduce it within 0.02?</p>"
+  },
+  {
+   "after": 1,
+   "kind": "trap",
+   "title": "Common trap",
+   "html": "<p>Tuning the quantum model on the test set, comparing against default scikit-learn settings, and reporting the best of many runs.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "surrogate",
+  "intro": "Fit a classical Fourier surrogate to a trained quantum model from sampled outputs.",
+  "predict": "How many frequencies must the surrogate have to copy a model built with 4 encoding layers?"
+ },
+ "code": [
+  {
+   "title": "A classical surrogate of a quantum model",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nRX = lambda t: np.array([[np.cos(t/2), -1j*np.sin(t/2)], [-1j*np.sin(t/2), np.cos(t/2)]])\nRY = lambda t: np.array([[np.cos(t/2), -np.sin(t/2)], [np.sin(t/2), np.cos(t/2)]])\nrng = np.random.default_rng(7); L = 3; th = rng.uniform(0, 2*np.pi, (L + 1, 2))\ndef qmodel(x):                               # a 'trained' one-qubit re-uploading model with L = 3\n    psi = np.array([1, 0], complex)\n    for l in range(L): psi = RX(x) @ RY(th[l, 0]) @ RX(th[l, 1]) @ psi\n    psi = RY(th[L, 0]) @ psi\n    return abs(psi[0])**2 - abs(psi[1])**2\nfeat = lambda x, K: np.concatenate([[1.0], *[[np.cos(k*x), np.sin(k*x)] for k in range(1, K + 1)]])\nxs = np.linspace(-np.pi, np.pi, 12, endpoint=False)          # 12 calls to the quantum model\nys = np.array([qmodel(x) for x in xs]); xt = np.linspace(-3, 3, 200); yt = np.array([qmodel(x) for x in xt])\nfor K in [1, 2, 3, 4]:\n    w = np.linalg.lstsq(np.array([feat(x, K) for x in xs]), ys, rcond=None)[0]\n    err = np.sqrt(np.mean((np.array([feat(x, K) for x in xt]) @ w - yt)**2))\n    print(f'surrogate with {K} frequencies: rms error {err:.2e}')",
+   "explain": "With K = L = 3 frequencies the classical surrogate reproduces the quantum model to machine precision from 12 samples.",
+   "expected": "surrogate with 1 frequencies: rms error 1.77e-01\nsurrogate with 2 frequencies: rms error 1.19e-01\nsurrogate with 3 frequencies: rms error 3.64e-16\nsurrogate with 4 frequencies: rms error 4.21e-16"
+  }
+ ],
+ "takeaways": [
+  "Claims need tuned baselines, an ablation and a surrogate test.",
+  "Report seeds, sizes, shots and hardware details; publish code.",
+  "A trained re-uploading model can often be copied by a classical Fourier model.",
+  "Surviving dequantization attempts is what makes a result interesting."
+ ],
+ "quiz": [
+  {
+   "q": "An ablation in a hybrid model means…",
+   "options": [
+    "Adding qubits",
+    "Replacing the quantum layer and re-measuring performance",
+    "Removing the test set",
+    "Increasing shots"
+   ],
+   "answer": 1,
+   "explain": "See whether the circuit contributes."
+  },
+  {
+   "q": "A surrogate of a model with L = 3 on one feature needs frequencies up to…",
+   "options": [
+    "1",
+    "3",
+    "9",
+    "27"
+   ],
+   "answer": 1,
+   "explain": "Up to L."
+  },
+  {
+   "q": "Which is a fair baseline?",
+   "options": [
+    "A default classifier with no tuning",
+    "A classical model tuned with the same budget on the same splits",
+    "No baseline",
+    "The same quantum model with fewer shots"
+   ],
+   "answer": 1,
+   "explain": "Equal effort for both."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Baseline",
+   "def": "A reference model against which a new method is compared."
+  },
+  {
+   "term": "Ablation",
+   "def": "Removing or replacing a component to measure its contribution."
+  },
+  {
+   "term": "Classical surrogate",
+   "def": "A classical model that reproduces the input–output behaviour of a trained quantum model."
+  },
+  {
+   "term": "Random Fourier features",
+   "def": "A classical technique that approximates kernels, and many quantum models, with randomly sampled frequencies."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Bowles, Ahmed and Schuld (2024): Better than classical?",
+   "url": "https://arxiv.org/abs/2403.07059",
+   "why": "Benchmark study and open-source benchmarking package."
+  },
+  {
+   "title": "Schreiber, Eisert and Meyer (2023): Classical surrogates for quantum learning models",
+   "url": "https://arxiv.org/abs/2206.11740",
+   "why": "The surrogate construction used here."
+  },
+  {
+   "title": "Landman et al. (2022): Classically approximating variational quantum machine learning with random Fourier features",
+   "url": "https://arxiv.org/abs/2210.13200",
+   "why": "Scalable classical approximation."
+  },
+  {
+   "title": "Tang (2019): A quantum-inspired classical algorithm for recommendation systems",
+   "url": "https://arxiv.org/abs/1807.04271",
+   "why": "The dequantization result that reset expectations."
+  }
+ ]
+}

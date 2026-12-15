@@ -1,0 +1,338 @@
+{
+ "id": "3.8",
+ "go": 3,
+ "slug": "designing-and-reporting-a-hybrid-qml-study",
+ "title": "Designing and reporting a hybrid QML study",
+ "minutes": 55,
+ "tag": "Research brief",
+ "systems": [
+  "apply",
+  "learn",
+  "data"
+ ],
+ "summary": "Bring it together: a research question with a reason for quantum structure, a shot budget, baselines, simulators and hardware runs, and a results section that states limits plainly.",
+ "outcomes": [
+  "write a QML research question that is testable",
+  "budget shots and machine time before starting",
+  "plan simulator, noisy-simulator and hardware stages",
+  "report results with baselines, uncertainty and limitations"
+ ],
+ "narration_en": "A good hybrid quantum machine learning study starts with a question that could be answered no. Not, can a quantum circuit classify traffic states, but, does a circuit with this symmetry need fewer training samples than a matched classical model on data with that symmetry? Next comes the budget. Count parameters, data points, shots and iterations, and convert them to machine hours; many plans fail this arithmetic. Then stage the work. Start on an exact simulator to debug. Add a noise model. Run a reduced version on real hardware with error mitigation. At every stage keep the classical baselines beside the quantum model. When you write up, report sizes, shots, seeds and noise, show the ablation, and write a limitations paragraph that says what the result does not show. Reviewers in this field have become strict, and rightly so. A careful negative result, clearly reported, is publishable and useful. An inflated claim is neither.",
+ "narration_ar": "تبدأ الدراسة الجيدة في تعلم الآلة الكمومي الهجين بسؤال يمكن أن يكون جوابه لا. ليس: هل تستطيع دارة كمومية تصنيف حالات المرور؟ بل: هل تحتاج دارة لها هذا التناظر إلى عينات تدريب أقل من نموذج تقليدي مكافئ على بيانات لها ذلك التناظر؟ ثم تأتي الميزانية: عُدّ المعاملات ونقاط البيانات واللقطات والتكرارات وحوّلها إلى ساعات تشغيل، فخطط كثيرة تسقط في هذا الحساب. ثم قسّم العمل إلى مراحل: ابدأ بمحاكٍ دقيق لتصحيح الأخطاء البرمجية، ثم أضف نموذج ضجيج، ثم شغّل نسخة مصغّرة على عتاد حقيقي مع تخفيف الأخطاء. وأبقِ خطوط الأساس التقليدية إلى جانب النموذج الكمومي في كل مرحلة. وعند الكتابة اذكر الأحجام واللقطات والبذور والضجيج، واعرض الاستئصال، واكتب فقرة حدود تبيّن ما لا تثبته النتيجة. لقد صار المحكّمون في هذا المجال صارمين، وهم محقون. والنتيجة السلبية المتقنة الواضحة قابلة للنشر ومفيدة، أما الادعاء المنفوخ فليس كذلك.",
+ "diagram": {
+  "title": "A study pipeline",
+  "caption": "Question, budget, staged experiments with baselines, and honest reporting.",
+  "nodes": [
+   {
+    "id": "q",
+    "label": "Research question",
+    "sub": "testable, with a reason",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Names the structure the quantum model is supposed to exploit and what would count as failure."
+   },
+   {
+    "id": "bud",
+    "label": "Shot budget",
+    "sub": "circuits × shots × time",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "(2P + 1) × batch × iterations × shots, times seconds per shot, plus queue time and cost."
+   },
+   {
+    "id": "sim",
+    "label": "Staged experiments",
+    "sub": "exact → noisy → hardware",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Debug on an exact simulator, add a noise model, then a reduced hardware run with mitigation."
+   },
+   {
+    "id": "base",
+    "label": "Baselines and ablation",
+    "sub": "at every stage",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Tuned classical models, a parameter-matched model, and the pipeline with the circuit removed."
+   },
+   {
+    "id": "rep",
+    "label": "Report",
+    "sub": "sizes, seeds, limits",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Qubits, depth, shots, optimiser, seeds, noise model, device, date; code and data released."
+   },
+   {
+    "id": "claim",
+    "label": "Claim",
+    "sub": "only what was shown",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Match the wording to the evidence. State what the study does not show."
+   }
+  ],
+  "edges": [
+   {
+    "from": "q",
+    "to": "bud",
+    "label": "feasible?"
+   },
+   {
+    "from": "bud",
+    "to": "sim",
+    "label": "plan"
+   },
+   {
+    "from": "sim",
+    "to": "rep",
+    "label": "results"
+   },
+   {
+    "from": "base",
+    "to": "rep",
+    "label": "context"
+   },
+   {
+    "from": "rep",
+    "to": "claim",
+    "label": "supports"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "q"
+    ],
+    "text": "Begin with a question that can fail."
+   },
+   {
+    "focus": [
+     "q",
+     "bud"
+    ],
+    "text": "Check that the shot budget is feasible.",
+    "edges": [
+     [
+      "q",
+      "bud"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "bud",
+     "sim"
+    ],
+    "text": "Stage the experiments: exact, noisy, hardware.",
+    "edges": [
+     [
+      "bud",
+      "sim"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "base",
+     "rep"
+    ],
+    "text": "Carry baselines and ablations through every stage.",
+    "edges": [
+     [
+      "base",
+      "rep"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "sim",
+     "rep"
+    ],
+    "text": "Report everything needed to reproduce.",
+    "edges": [
+     [
+      "sim",
+      "rep"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "rep",
+     "claim"
+    ],
+    "text": "Claim only what the evidence supports.",
+    "edges": [
+     [
+      "rep",
+      "claim"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The question",
+   "html": "<p>Weak: 'Apply a quantum neural network to crash-severity prediction.' Stronger: 'On crash data with N < 500 labelled cases, does a 6-qubit symmetric circuit generalise better than a parameter-matched neural network, measured over 20 seeds?' The second names the regime (few data), the comparison and the test. Generalisation theory (Caro et al., 2022) gives a reason to look at small-data regimes.</p>"
+  },
+  {
+   "heading": "The budget",
+   "html": "<p>Default explorer settings: 20 parameters, batch 20, 100 iterations, 1,000 shots → 82 million shots, about 23 hours at 1 ms per shot, or about 190 days at 200 ms per shot. Ways down: SPSA, fewer shots early in training, simulators for hyperparameter search, hardware only for final evaluation.</p>"
+  },
+  {
+   "heading": "Staging",
+   "html": "<ol><li><b>Exact simulation</b> (statevector): correctness, hyperparameters, baselines.</li><li><b>Shot noise</b>: finite shots in simulation.</li><li><b>Device noise model</b>: gate and readout errors from calibration data.</li><li><b>Hardware</b>: a reduced instance with readout mitigation and zero-noise extrapolation.</li></ol><p>Report how results change from stage to stage; that change is itself a finding.</p>"
+  },
+  {
+   "heading": "Reporting checklist",
+   "html": "<ul><li>Task, data source, splits, pre-processing.</li><li>Circuit diagram, qubits, depth, parameter count, encoding.</li><li>Optimiser, learning rate, shots, iterations, seeds.</li><li>Simulator or device name, date, error rates, mitigation.</li><li>Baselines with tuning details; ablation.</li><li>Mean ± spread; statistical test where sensible.</li><li>Limitations and what was not shown.</li><li>Code and data availability.</li></ul>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>Your proposal has 60 parameters, batch 32, 200 iterations and 2,000 shots. How long on each hardware type? Redesign it to fit in 24 hours.</p>"
+  },
+  {
+   "after": 3,
+   "kind": "research",
+   "title": "Templates",
+   "html": "<p>The Go 3 kit contains a proposal template, a reporting checklist and a results-table template you can adapt.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "budget",
+  "intro": "Turn a training plan into circuits, shots and machine time.",
+  "predict": "Doubling the number of parameters changes machine time by about what factor?"
+ },
+ "code": [
+  {
+   "title": "Budget a study before you start",
+   "lang": "python",
+   "runnable": true,
+   "source": "def budget(params, batch, iters, shots, ms_per_shot):\n    circuits = (2*params + 1) * batch * iters\n    total = circuits * shots\n    return circuits, total, total * ms_per_shot / 3.6e6\nfor name, ms in [('superconducting, ~1 ms/shot', 1), ('trapped ion or atom, ~200 ms/shot', 200)]:\n    c, s, h = budget(60, 32, 200, 2000, ms)\n    print(f'{name:34s}: {c:,} circuits, {s:.2e} shots, {h:,.0f} hours')\nc, s, h = budget(60, 32, 200, 2000, 1); print(f'with SPSA (2 circuits per step)   : {2*32*200:,} circuits, {2*32*200*2000*1/3.6e6:.1f} hours at 1 ms/shot')",
+   "explain": "Parameter-shift training of a 60-parameter model is weeks of machine time; SPSA or classical pre-training changes the picture.",
+   "expected": "superconducting, ~1 ms/shot       : 774,400 circuits, 1.55e+09 shots, 430 hours\ntrapped ion or atom, ~200 ms/shot : 774,400 circuits, 1.55e+09 shots, 86,044 hours\nwith SPSA (2 circuits per step)   : 12,800 circuits, 7.1 hours at 1 ms/shot"
+  },
+  {
+   "title": "Proposal template",
+   "lang": "python",
+   "file": "labs/go3/templates/research_proposal.md",
+   "runnable": false,
+   "explain": "Sections and prompts for a hybrid QML proposal.",
+   "expected": ""
+  },
+  {
+   "title": "Reporting checklist",
+   "lang": "python",
+   "file": "labs/go3/templates/reporting_checklist.md",
+   "runnable": false,
+   "explain": "The checklist from this module as a file to copy into your project.",
+   "expected": ""
+  }
+ ],
+ "takeaways": [
+  "Ask a question that can fail, with a reason to expect quantum structure to help.",
+  "Budget shots and machine time before anything else.",
+  "Stage experiments: exact, shot noise, device noise, hardware.",
+  "Report sizes, seeds, baselines, ablations and limitations; release code."
+ ],
+ "quiz": [
+  {
+   "q": "Which is the better research question?",
+   "options": [
+    "Apply QML to traffic",
+    "Does model A beat a parameter-matched classical model on small symmetric data over 20 seeds?",
+    "Show quantum advantage",
+    "Use many qubits"
+   ],
+   "answer": 1,
+   "explain": "Testable, specific, falsifiable."
+  },
+  {
+   "q": "The first experimental stage should be…",
+   "options": [
+    "Hardware",
+    "Exact simulation",
+    "Writing the abstract",
+    "Noise models"
+   ],
+   "answer": 1,
+   "explain": "Debug where everything is visible."
+  },
+  {
+   "q": "A limitations paragraph should state…",
+   "options": [
+    "Nothing negative",
+    "What the results do not show",
+    "Only future work",
+    "Vendor roadmaps"
+   ],
+   "answer": 1,
+   "explain": "Honest scope."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Noise model",
+   "def": "A simulated description of device errors used to predict hardware behaviour."
+  },
+  {
+   "term": "Readout mitigation",
+   "def": "Correcting measured distributions for known readout errors."
+  },
+  {
+   "term": "Reproducibility",
+   "def": "The ability of others to obtain the same results from the reported methods, code and data."
+  },
+  {
+   "term": "Falsifiable question",
+   "def": "A question framed so that a possible outcome would count against the hypothesis."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Bowles, Ahmed and Schuld (2024): Better than classical?",
+   "url": "https://arxiv.org/abs/2403.07059",
+   "why": "Benchmark design and pitfalls."
+  },
+  {
+   "title": "Caro et al. (2022): Generalization in quantum machine learning from few training data",
+   "url": "https://arxiv.org/abs/2111.05292",
+   "why": "A theoretical reason to study small-data regimes."
+  },
+  {
+   "title": "Schuld and Killoran (2022): Is quantum advantage the right goal for quantum machine learning?",
+   "url": "https://arxiv.org/abs/2203.01340",
+   "why": "How to frame research questions."
+  },
+  {
+   "title": "Qiskit documentation",
+   "url": "https://quantum.cloud.ibm.com/docs",
+   "why": "Running on IBM hardware, noise models and error mitigation."
+  }
+ ]
+}

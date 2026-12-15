@@ -1,0 +1,326 @@
+{
+ "id": "1.6",
+ "go": 1,
+ "slug": "a-circuit-that-learns",
+ "title": "A circuit that learns",
+ "minutes": 40,
+ "tag": "Learning",
+ "systems": [
+  "learn",
+  "circuit"
+ ],
+ "summary": "A parameterised quantum circuit is a model: rotation angles are its weights. Training lowers a loss by gradient descent, with gradients measured on the circuit by the parameter-shift rule.",
+ "outcomes": [
+  "describe a model, a loss and gradient descent in plain words",
+  "explain how a rotation angle acts as a trainable weight",
+  "do one gradient-descent step on a one-qubit model by hand",
+  "state the parameter-shift rule"
+ ],
+ "narration_en": "Machine learning means adjusting a model until its outputs match examples. A model is a function with knobs. A loss is a number that says how wrong the outputs are. Gradient descent turns each knob a little in the direction that lowers the loss, again and again. A quantum model follows the same plan. The knobs are rotation angles in a circuit, and the output is an average measurement. Take the smallest example: one qubit and one rotation by an angle theta. Its output is the cosine of theta. To make the output equal to minus one half, we need the slope of the output with respect to theta. On a quantum computer we cannot differentiate symbolically. Instead we run the circuit twice, with theta shifted up and down by ninety degrees, and halve the difference. This parameter-shift rule gives the exact slope. In the explorer you will train this model and see what the learning rate does.",
+ "narration_ar": "تعلّم الآلة هو تعديل نموذج حتى تطابق مخرجاته الأمثلة. النموذج دالة لها مفاتيح ضبط، والخسارة عدد يقيس مقدار خطأ المخرجات، والانحدار التدرّجي يدير كل مفتاح قليلاً في الاتجاه الذي يقلّل الخسارة، مرة بعد مرة. والنموذج الكمومي يتبع الخطة نفسها: المفاتيح زوايا دوران في دارة، والمخرج متوسط قياس. خذ أصغر مثال: كيوبت واحد ودوران واحد بزاوية ثيتا، ومخرجه جيب تمام ثيتا. لجعل المخرج يساوي سالب نصف نحتاج إلى ميل المخرج بالنسبة إلى ثيتا. في الحاسوب الكمومي لا نستطيع الاشتقاق رمزياً، فنشغّل الدارة مرتين، بإزاحة ثيتا تسعين درجة صعوداً وهبوطاً، ونأخذ نصف الفرق. قاعدة إزاحة المعامل هذه تعطي الميل الدقيق. ستدرّب هذا النموذج في المستكشف وترى أثر معدل التعلم.",
+ "diagram": {
+  "title": "Training a one-qubit model",
+  "caption": "The angle is the weight; the loss compares output with target; two shifted runs give the slope.",
+  "nodes": [
+   {
+    "id": "th",
+    "label": "Angle θ",
+    "sub": "the trainable weight",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "The single parameter of the model. Training changes it step by step."
+   },
+   {
+    "id": "tg",
+    "label": "Target",
+    "sub": "the output we want",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "The example to match, here a desired value of ⟨Z⟩ such as −0.5."
+   },
+   {
+    "id": "ckt",
+    "label": "Circuit RY(θ)",
+    "sub": "output ⟨Z⟩ = cos θ",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "One rotation on one qubit, then measure the average of Z."
+   },
+   {
+    "id": "loss",
+    "label": "Loss",
+    "sub": "(output − target)²",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Zero when the output matches the target; larger the further away."
+   },
+   {
+    "id": "grad",
+    "label": "Parameter shift",
+    "sub": "run at θ ± 90°",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "d⟨Z⟩/dθ = [⟨Z⟩(θ + 90°) − ⟨Z⟩(θ − 90°)] / 2, exact for rotation gates."
+   },
+   {
+    "id": "upd",
+    "label": "Update",
+    "sub": "θ ← θ − rate × slope",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Gradient descent. The learning rate sets the step size."
+   }
+  ],
+  "edges": [
+   {
+    "from": "th",
+    "to": "ckt",
+    "label": "sets"
+   },
+   {
+    "from": "ckt",
+    "to": "loss",
+    "label": "output"
+   },
+   {
+    "from": "tg",
+    "to": "loss",
+    "label": "compare"
+   },
+   {
+    "from": "ckt",
+    "to": "grad",
+    "label": "two extra runs"
+   },
+   {
+    "from": "grad",
+    "to": "upd",
+    "label": "slope"
+   },
+   {
+    "from": "upd",
+    "to": "th",
+    "label": "new angle"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "th",
+     "ckt"
+    ],
+    "text": "The angle sets the circuit, and the circuit gives an output.",
+    "edges": [
+     [
+      "th",
+      "ckt"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "ckt",
+     "tg",
+     "loss"
+    ],
+    "text": "The loss compares output and target.",
+    "edges": [
+     [
+      "tg",
+      "loss"
+     ],
+     [
+      "ckt",
+      "loss"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "ckt",
+     "grad"
+    ],
+    "text": "Two shifted runs measure the slope.",
+    "edges": [
+     [
+      "ckt",
+      "grad"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "grad",
+     "upd",
+     "th"
+    ],
+    "text": "Gradient descent moves the angle downhill.",
+    "edges": [
+     [
+      "upd",
+      "th"
+     ],
+     [
+      "grad",
+      "upd"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "th",
+     "ckt",
+     "loss"
+    ],
+    "text": "Repeat until the loss stops falling.",
+    "edges": [
+     [
+      "th",
+      "ckt"
+     ],
+     [
+      "ckt",
+      "loss"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Model, loss, gradient descent",
+   "html": "<p>A <b>model</b> f(x; θ) maps inputs to outputs and has adjustable parameters θ. The <b>loss</b> L(θ) measures the mismatch on examples. <b>Gradient descent</b> repeats</p><div class=\"eq\">θ ← θ − η · dL/dθ</div><p>where η is the learning rate. Too small and training crawls; too large and it overshoots.</p>"
+  },
+  {
+   "heading": "A quantum model",
+   "html": "<p>One qubit, one gate: RY(θ) on |0⟩ gives ⟨Z⟩ = cos θ. Target −0.5, loss L = (cos θ − (−0.5))². Start at θ = 0.4 rad: output 0.921, loss 2.02. The answer is θ = 120°, where cos θ = −0.5.</p>"
+  },
+  {
+   "heading": "The parameter-shift rule",
+   "html": "<p>For a gate of the form RY, RX or RZ:</p><div class=\"eq\">d⟨Z⟩/dθ = ½ [ ⟨Z⟩(θ + π/2) − ⟨Z⟩(θ − π/2) ]</div><p>Check: ½[cos(θ + π/2) − cos(θ − π/2)] = −sin θ, the true derivative. It is exact, not an approximation, and uses the same circuit at two shifted angles. For a model with P parameters that is 2P circuits per gradient.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 0,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Find a learning rate that reaches a loss below 0.001 in 30 steps. Then raise it until training breaks.</p>"
+  },
+  {
+   "after": 2,
+   "kind": "model",
+   "title": "Compare with classical",
+   "html": "<p>Backpropagation gets all gradients of a neural network for about the cost of one extra pass. Parameter shift needs two circuits <i>per parameter</i>. This cost gap matters at scale.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "train1",
+  "intro": "Train the one-qubit model to hit a target output.",
+  "predict": "What happens to training if the learning rate is far too large?"
+ },
+ "code": [
+  {
+   "title": "Gradient descent with the parameter-shift rule",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nf = lambda th: np.cos(th)                 # <Z> after RY(th)\ntarget, th, lr = -0.5, 0.4, 0.3\nfor step in range(31):\n    out = f(th)\n    if step % 6 == 0:\n        print(f'step {step:2d}: theta = {np.degrees(th):6.1f} deg, output = {out:+.3f}, loss = {(out-target)**2:.4f}')\n    slope = (f(th + np.pi/2) - f(th - np.pi/2)) / 2      # parameter shift\n    th -= lr * 2 * (out - target) * slope",
+   "explain": "The angle walks to 120°, where the output is −0.5.",
+   "expected": "step  0: theta =   22.9 deg, output = +0.921, loss = 2.0194\nstep  6: theta =  117.5 deg, output = -0.462, loss = 0.0015\nstep 12: theta =  119.9 deg, output = -0.499, loss = 0.0000\nstep 18: theta =  120.0 deg, output = -0.500, loss = 0.0000\nstep 24: theta =  120.0 deg, output = -0.500, loss = 0.0000\nstep 30: theta =  120.0 deg, output = -0.500, loss = 0.0000"
+  }
+ ],
+ "takeaways": [
+  "A parameterised circuit is a model whose weights are rotation angles.",
+  "Training is gradient descent on a loss.",
+  "The parameter-shift rule measures exact gradients with two shifted runs per parameter.",
+  "Quantum gradients cost 2P circuits; backpropagation has no cheap quantum analogue yet."
+ ],
+ "quiz": [
+  {
+   "q": "In a parameterised circuit the trainable weights are…",
+   "options": [
+    "Qubits",
+    "Rotation angles",
+    "Shots",
+    "Measurement outcomes"
+   ],
+   "answer": 1,
+   "explain": "Angles of rotation gates."
+  },
+  {
+   "q": "The parameter-shift rule evaluates the circuit at…",
+   "options": [
+    "θ only",
+    "θ ± a tiny step",
+    "θ ± 90°",
+    "random angles"
+   ],
+   "answer": 2,
+   "explain": "Shifts of π/2 give the exact derivative."
+  },
+  {
+   "q": "A model with 50 parameters needs how many circuits per gradient?",
+   "options": [
+    "1",
+    "50",
+    "100",
+    "2,500"
+   ],
+   "answer": 2,
+   "explain": "Two per parameter."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Parameterised quantum circuit",
+   "def": "A circuit containing gates with adjustable angles; also called an ansatz or variational circuit."
+  },
+  {
+   "term": "Loss function",
+   "def": "A number measuring how far a model's outputs are from the targets."
+  },
+  {
+   "term": "Gradient descent",
+   "def": "An optimisation method that repeatedly moves parameters against the gradient of the loss."
+  },
+  {
+   "term": "Parameter-shift rule",
+   "def": "A way to obtain exact gradients of circuit outputs by evaluating the circuit at shifted parameter values."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Mitarai et al. (2018): Quantum circuit learning",
+   "url": "https://arxiv.org/abs/1803.00745",
+   "why": "Introduced circuit learning and the shift rule for gradients."
+  },
+  {
+   "title": "Schuld et al. (2019): Evaluating analytic gradients on quantum hardware",
+   "url": "https://arxiv.org/abs/1811.11184",
+   "why": "The general parameter-shift rule."
+  },
+  {
+   "title": "Benedetti et al. (2019): Parameterized quantum circuits as machine learning models",
+   "url": "https://arxiv.org/abs/1906.07682",
+   "why": "A clear review of circuits as models."
+  }
+ ]
+}

@@ -1,0 +1,356 @@
+{
+ "id": "1.1",
+ "go": 1,
+ "slug": "what-is-quantum-computing-and-hybrid-qml",
+ "title": "What quantum computing and hybrid QML are",
+ "minutes": 30,
+ "tag": "Big picture",
+ "systems": [
+  "quantum",
+  "learn"
+ ],
+ "summary": "A quantum computer computes with qubits that superpose, interfere and entangle. Hybrid quantum machine learning lets a classical computer train a small quantum circuit inside a learning loop.",
+ "outcomes": [
+  "say what a quantum computer and a hybrid quantum model are, in one sentence each",
+  "explain why n qubits need 2ⁿ numbers to describe",
+  "name the three resources: superposition, interference, entanglement",
+  "state honestly what is proven and what is still hoped for"
+ ],
+ "narration_en": "A classical computer stores bits: each is zero or one. A quantum computer stores qubits. A qubit can be in a superposition, a weighted blend of zero and one, and several qubits can be entangled, so that they share one joint state. Describing fifty entangled qubits takes about a million billion numbers, more than a laptop can hold. A quantum algorithm steers these numbers so that wrong answers cancel and right answers add up: that is interference. Today's machines are small and noisy, so the most practical recipe is hybrid. A classical computer does most of the work and trains a small quantum circuit, asking it only for the numbers it is good at. Hybrid quantum machine learning is that recipe applied to learning from data. It is a promising research field, not yet a proven shortcut. This course teaches you both the promise and the limits.",
+ "narration_ar": "يخزّن الحاسوب التقليدي بتّات، وكل بتّ إما صفر أو واحد. أما الحاسوب الكمومي فيخزّن كيوبتات. يمكن للكيوبت أن يكون في حالة تراكب، أي مزيج موزون من الصفر والواحد، ويمكن لعدة كيوبتات أن تتشابك فتتقاسم حالة مشتركة واحدة. ووصف خمسين كيوبتاً متشابكاً يحتاج إلى نحو مليون مليار عدد، وهذا أكثر مما يتسع له حاسوب محمول. توجّه الخوارزمية الكمومية هذه الأعداد حتى تلغي الإجابات الخاطئة بعضها بعضاً وتتعاضد الإجابات الصحيحة، وهذا هو التداخل. أجهزة اليوم صغيرة وكثيرة الضجيج، ولذلك فأنسب طريقة عملية هي الطريقة الهجينة: يقوم الحاسوب التقليدي بمعظم العمل ويدرّب دارة كمومية صغيرة. وتعلّم الآلة الكمومي الهجين هو تطبيق هذه الطريقة على التعلم من البيانات. إنه مجال بحثي واعد، لكنه ليس بعد طريقاً مختصراً مثبتاً. يعلّمك هذا المقرر الوعد والحدود معاً.",
+ "diagram": {
+  "title": "A classical computer trains a quantum circuit",
+  "caption": "Data and parameters go in, measured numbers come out, and a classical optimiser closes the loop.",
+  "nodes": [
+   {
+    "id": "data",
+    "label": "Data",
+    "sub": "numbers describing a problem",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Classical data: sensor readings, images, a graph, a molecule's description. It must be encoded into the circuit before anything quantum happens."
+   },
+   {
+    "id": "opt",
+    "label": "Classical optimiser",
+    "sub": "chooses the next parameters",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "An ordinary program on an ordinary computer. It compares the circuit's output with the goal and proposes better parameter values."
+   },
+   {
+    "id": "qc",
+    "label": "Quantum circuit",
+    "sub": "qubits, gates, parameters",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "A short sequence of gates on a few qubits. Some gates carry the data; others carry trainable angles."
+   },
+   {
+    "id": "meas",
+    "label": "Measurement",
+    "sub": "repeat and average",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Each run returns a string of 0s and 1s. Repeating the run many times (shots) gives an average: the model's output."
+   },
+   {
+    "id": "loss",
+    "label": "Loss",
+    "sub": "how wrong is the output?",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "A single number that is small when the output matches the goal. The optimiser tries to lower it."
+   },
+   {
+    "id": "noise",
+    "label": "Noise",
+    "sub": "errors in every gate",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Real qubits lose their state and gates are imperfect. Noise limits how long a circuit can be before its answer is random."
+   }
+  ],
+  "edges": [
+   {
+    "from": "data",
+    "to": "qc",
+    "label": "encode"
+   },
+   {
+    "from": "opt",
+    "to": "qc",
+    "label": "angles"
+   },
+   {
+    "from": "qc",
+    "to": "meas",
+    "label": "run"
+   },
+   {
+    "from": "meas",
+    "to": "loss",
+    "label": "average"
+   },
+   {
+    "from": "loss",
+    "to": "opt",
+    "label": "feedback"
+   },
+   {
+    "from": "noise",
+    "to": "qc",
+    "label": "disturbs"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "qc"
+    ],
+    "text": "At the centre: a small quantum circuit with tunable angles."
+   },
+   {
+    "focus": [
+     "data",
+     "qc"
+    ],
+    "text": "Data are encoded into the circuit as rotation angles.",
+    "edges": [
+     [
+      "data",
+      "qc"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "qc",
+     "meas"
+    ],
+    "text": "Running the circuit gives 0s and 1s; many shots give an average.",
+    "edges": [
+     [
+      "qc",
+      "meas"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "meas",
+     "loss"
+    ],
+    "text": "The average is compared with the goal: that is the loss.",
+    "edges": [
+     [
+      "meas",
+      "loss"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "loss",
+     "opt",
+     "qc"
+    ],
+    "text": "A classical optimiser adjusts the angles and the loop repeats.",
+    "edges": [
+     [
+      "loss",
+      "opt"
+     ],
+     [
+      "opt",
+      "qc"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "noise",
+     "qc"
+    ],
+    "text": "Noise limits how big the circuit can be.",
+    "edges": [
+     [
+      "noise",
+      "qc"
+     ]
+    ]
+   }
+  ]
+ },
+ "components": {
+  "caption": "Words you will meet in every module.",
+  "rows": [
+   {
+    "name": "Qubit",
+    "purpose": "The unit of quantum information",
+    "analogy": "A coin spinning, not yet heads or tails"
+   },
+   {
+    "name": "Gate",
+    "purpose": "An operation that changes qubit states",
+    "analogy": "A turn of a dial"
+   },
+   {
+    "name": "Circuit",
+    "purpose": "A sequence of gates, then measurement",
+    "analogy": "A recipe"
+   },
+   {
+    "name": "Shot",
+    "purpose": "One run of the circuit",
+    "analogy": "One toss of the coin"
+   },
+   {
+    "name": "Hybrid model",
+    "purpose": "Quantum circuit trained by a classical optimiser",
+    "analogy": "A pianist (classical) tuning one special string (quantum)"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Bits and qubits",
+   "html": "<p>A bit is 0 or 1. A <b>qubit</b> can be in a <b>superposition</b>: a blend of 0 and 1 described by two numbers called amplitudes. When you measure it you get 0 or 1 at random, with chances set by the amplitudes. Two qubits need 4 amplitudes, three need 8, and <b>n qubits need 2ⁿ</b>.</p><div class=\"eq\">30 qubits → 2³⁰ ≈ 1 billion amplitudes ≈ 16 GiB of memory</div>"
+  },
+  {
+   "heading": "Three resources",
+   "html": "<ul><li><b>Superposition</b>: one register holds a blend of many bit strings.</li><li><b>Interference</b>: amplitudes can cancel or add, like waves. Algorithms arrange for wrong answers to cancel.</li><li><b>Entanglement</b>: qubits share a joint state that cannot be described one qubit at a time.</li></ul><p>A quantum computer does <i>not</i> try all answers and read the best one. Measurement returns one random outcome, so the skill is in the interference.</p>"
+  },
+  {
+   "heading": "Why hybrid",
+   "html": "<p>Current devices are <b>NISQ</b>: noisy, intermediate-scale quantum. Circuits must be short. A <b>hybrid</b> algorithm keeps the quantum part small: a <b>parameterised circuit</b> evaluates a number, and a classical optimiser tunes the parameters. Variational classifiers, quantum kernels, VQE and QAOA all follow this pattern, and all appear in Go 2.</p>"
+  },
+  {
+   "heading": "An honest scorecard",
+   "html": "<p><b>Proven</b>: for some problems with special structure (factoring, simulating quantum matter, some carefully built learning tasks) quantum computers need far fewer steps than any known classical method. <b>Not proven</b>: that hybrid quantum models beat good classical machine learning on everyday data. Large benchmark studies so far find they do not. Go 3 shows you how to judge such claims.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 0,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>In the explorer, find the largest number of qubits whose state fits in a 16 GiB laptop. Then add ten more qubits.</p>"
+  },
+  {
+   "after": 3,
+   "kind": "trap",
+   "title": "Common trap",
+   "html": "<p>\"A quantum computer tries every answer at once\" is wrong. It holds a blend of answers, but you can only read one. Advantage comes from interference, and only for suitable problems.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "scale",
+  "intro": "Slide the number of qubits and watch the memory needed to describe their state.",
+  "predict": "How many qubits can a 16 GiB laptop describe exactly: about 30, 300 or 3,000?"
+ },
+ "code": [
+  {
+   "title": "How fast does the state grow?",
+   "lang": "python",
+   "runnable": true,
+   "source": "for n in [10, 20, 30, 40, 50]:\n    amplitudes = 2**n\n    gib = 16 * amplitudes / 2**30      # 16 bytes per complex number\n    print(f'{n} qubits: {amplitudes:.2e} amplitudes, {gib:,.3g} GiB')",
+   "explain": "Each extra qubit doubles the memory. Change the list to find where your own computer gives up.",
+   "expected": "10 qubits: 1.02e+03 amplitudes, 1.53e-05 GiB\n20 qubits: 1.05e+06 amplitudes, 0.0156 GiB\n30 qubits: 1.07e+09 amplitudes, 16 GiB\n40 qubits: 1.10e+12 amplitudes, 1.64e+04 GiB\n50 qubits: 1.13e+15 amplitudes, 1.68e+07 GiB"
+  }
+ ],
+ "takeaways": [
+  "A qubit's state is a pair of amplitudes; n qubits need 2ⁿ of them.",
+  "Superposition, interference and entanglement are the three resources.",
+  "Hybrid algorithms pair a small quantum circuit with a classical optimiser.",
+  "Speed-ups are proven for some structured problems, not yet for everyday machine learning."
+ ],
+ "quiz": [
+  {
+   "q": "How many amplitudes describe 10 qubits?",
+   "options": [
+    "10",
+    "20",
+    "100",
+    "1,024"
+   ],
+   "answer": 3,
+   "explain": "2¹⁰ = 1,024."
+  },
+  {
+   "q": "In a hybrid algorithm the classical computer…",
+   "options": [
+    "Is not needed",
+    "Chooses the circuit's parameters",
+    "Stores the qubits",
+    "Removes all noise"
+   ],
+   "answer": 1,
+   "explain": "It runs the optimiser."
+  },
+  {
+   "q": "Which statement is accurate today?",
+   "options": [
+    "Quantum ML beats classical ML on most data",
+    "Quantum computers try all answers and return the best",
+    "No general advantage on everyday data has been shown",
+    "Noise no longer matters"
+   ],
+   "answer": 2,
+   "explain": "Benchmarks so far favour good classical baselines."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Qubit",
+   "def": "The unit of quantum information; its state is a blend of 0 and 1 described by two amplitudes."
+  },
+  {
+   "term": "Superposition",
+   "def": "A state that is a weighted blend of several basis states."
+  },
+  {
+   "term": "NISQ",
+   "def": "Noisy intermediate-scale quantum: today's devices, with tens to a few hundred imperfect qubits and no full error correction."
+  },
+  {
+   "term": "Hybrid quantum–classical algorithm",
+   "def": "A method where a classical optimiser trains the parameters of a quantum circuit."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Preskill (2018): Quantum computing in the NISQ era and beyond",
+   "url": "https://arxiv.org/abs/1801.00862",
+   "why": "The paper that named the NISQ era and set honest expectations."
+  },
+  {
+   "title": "Cerezo et al. (2021): Variational quantum algorithms",
+   "url": "https://arxiv.org/abs/2012.09265",
+   "why": "Review of the hybrid loop and its uses."
+  },
+  {
+   "title": "PennyLane: quantum machine learning demos",
+   "url": "https://pennylane.ai/qml",
+   "why": "Runnable tutorials for almost every topic in this course."
+  }
+ ]
+}

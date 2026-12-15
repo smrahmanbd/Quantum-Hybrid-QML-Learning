@@ -1,0 +1,312 @@
+{
+ "id": "3.5",
+ "go": 3,
+ "slug": "quantum-simulation-for-energy-materials",
+ "title": "Quantum simulation for energy and materials",
+ "minutes": 50,
+ "tag": "Research brief",
+ "systems": [
+  "quantum",
+  "apply",
+  "noise"
+ ],
+ "summary": "Simulating electrons has the firmest case for quantum advantage. Battery materials, catalysts and carbon capture need accuracy beyond classical reach; resource estimates show what fault-tolerant machines must deliver.",
+ "outcomes": [
+  "explain why electronic structure is hard classically",
+  "count qubits for a molecule with M orbitals",
+  "contrast VQE with quantum phase estimation",
+  "read a fault-tolerant resource estimate"
+ ],
+ "narration_en": "The strongest case for quantum computing is the one Richard Feynman made in 1982: use a quantum system to simulate another quantum system. The energy of the electrons in a molecule or a material determines reaction rates, battery voltages and catalyst activity. Solving for it exactly on a classical computer becomes impossible beyond roughly twenty orbitals, because the number of electron configurations explodes. Approximate classical methods work well for many molecules but fail for strongly correlated ones, such as the metal centres in catalysts for making ammonia or in battery cathodes. A quantum computer needs only about two qubits per orbital. The reliable algorithm is quantum phase estimation, which needs deep circuits and therefore error correction. Resource estimates for landmark molecules have fallen from billions of years of runtime to days, with a few thousand logical qubits. For sustainability, this is where quantum computing is most likely to matter first. Machine learning enters as a consumer of the resulting data.",
+ "narration_ar": "أقوى حجة للحوسبة الكمومية هي التي قدّمها ريتشارد فاينمان عام 1982: استعمل نظاماً كمومياً لمحاكاة نظام كمومي آخر. طاقة الإلكترونات في جزيء أو مادة تحدد معدلات التفاعل وجهود البطاريات ونشاط المحفزات. وحسابها بدقة على حاسوب تقليدي يصبح مستحيلاً بعد نحو عشرين مداراً لأن عدد توزيعات الإلكترونات ينفجر. والطرائق التقليدية التقريبية تنجح مع جزيئات كثيرة لكنها تخفق مع الجزيئات شديدة الترابط، كالمراكز الفلزية في محفزات صنع الأمونيا أو في مهابط البطاريات. أما الحاسوب الكمومي فيحتاج إلى نحو كيوبتين لكل مدار. والخوارزمية الموثوقة هي تقدير الطور الكمومي، وتحتاج إلى دارات عميقة أي إلى تصحيح أخطاء. وقد انخفضت تقديرات الموارد لجزيئات مرجعية من مليارات السنين إلى أيام، ببضعة آلاف من الكيوبتات المنطقية. وفي مجال الاستدامة، هنا يُرجَّح أن تؤثر الحوسبة الكمومية أولاً. ويدخل تعلم الآلة مستهلكاً للبيانات الناتجة.",
+ "diagram": {
+  "title": "From a material to a resource estimate",
+  "caption": "Choose an active space, map to qubits, pick an algorithm, count logical qubits and gates.",
+  "nodes": [
+   {
+    "id": "mat",
+    "label": "Material or molecule",
+    "sub": "cathode, catalyst, sorbent",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Examples: lithium nickel oxide cathodes, the FeMo cofactor of nitrogenase, metal–organic frameworks for CO₂ capture."
+   },
+   {
+    "id": "cls",
+    "label": "Classical methods",
+    "sub": "DFT, coupled cluster, DMRG",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Fast and often accurate; unreliable for strongly correlated electrons. Exact diagonalisation stops near 20 orbitals."
+   },
+   {
+    "id": "act",
+    "label": "Active space",
+    "sub": "M orbitals that matter",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "data",
+    "detail": "The strongly correlated orbitals treated exactly. Size 50–150 for hard, relevant problems."
+   },
+   {
+    "id": "map",
+    "label": "Qubit mapping",
+    "sub": "≈ 2M qubits",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Jordan–Wigner or similar: one qubit per spin orbital. The Hamiltonian has of order M⁴ Pauli terms."
+   },
+   {
+    "id": "alg",
+    "label": "Algorithm",
+    "sub": "VQE now, QPE later",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "VQE: shallow, heuristic, shot-hungry. Quantum phase estimation: deep, rigorous, needs error correction."
+   },
+   {
+    "id": "res",
+    "label": "Resource estimate",
+    "sub": "logical qubits, T gates, days",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "For FeMoco-scale problems: thousands of logical qubits and billions of T gates; millions of physical qubits with surface codes."
+   }
+  ],
+  "edges": [
+   {
+    "from": "mat",
+    "to": "act",
+    "label": "select"
+   },
+   {
+    "from": "act",
+    "to": "map",
+    "label": "encode"
+   },
+   {
+    "from": "map",
+    "to": "alg",
+    "label": "run"
+   },
+   {
+    "from": "alg",
+    "to": "res",
+    "label": "costs"
+   },
+   {
+    "from": "cls",
+    "to": "act",
+    "label": "fails for"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "mat"
+    ],
+    "text": "Start from a material that matters for energy or climate."
+   },
+   {
+    "focus": [
+     "cls",
+     "act"
+    ],
+    "text": "Find the part classical methods cannot treat reliably.",
+    "edges": [
+     [
+      "cls",
+      "act"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "act",
+     "map"
+    ],
+    "text": "Map M orbitals to about 2M qubits.",
+    "edges": [
+     [
+      "act",
+      "map"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "map",
+     "alg"
+    ],
+    "text": "Choose VQE for small noisy tests, phase estimation for real accuracy.",
+    "edges": [
+     [
+      "map",
+      "alg"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "alg",
+     "res"
+    ],
+    "text": "Count logical qubits, gates and runtime.",
+    "edges": [
+     [
+      "alg",
+      "res"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The problem",
+   "html": "<p>Chemistry needs energy differences accurate to about 1.6 mHa. For most molecules density functional theory and coupled-cluster methods deliver this. For <b>strongly correlated</b> systems, where many electron configurations matter at once, they can be badly wrong, and the exact method scales as a binomial coefficient: 18 orbitals give about 10⁹ configurations, 50 give about 10²⁹.</p>"
+  },
+  {
+   "heading": "Qubit and gate counts",
+   "html": "<p>M spatial orbitals → 2M qubits. The classic target, the FeMo cofactor that fixes nitrogen in bacteria, was estimated with 54 to 76 orbitals. Successive algorithmic improvements (qubitisation, tensor hypercontraction) brought the estimate to about 4 million physical qubits and 4 days (Lee et al., 2021), down from early estimates of months to years. Hardware and code improvements continue to lower it.</p>"
+  },
+  {
+   "heading": "VQE versus phase estimation",
+   "html": "<p><b>VQE</b> (module 2.6) suits tens of qubits today, but its measurement cost and optimisation do not scale to these targets. <b>Quantum phase estimation</b> reads the energy from interference with a cost that scales with 1/accuracy rather than 1/accuracy², and comes with guarantees, but needs millions of gates. Early fault-tolerant algorithms aim between the two with hundreds of logical qubits.</p>"
+  },
+  {
+   "heading": "Where machine learning fits, and open questions",
+   "html": "<p>Machine-learned interatomic potentials and surrogate models are trained on electronic-structure data; quantum computers could supply higher-accuracy training data for the hardest cases. This 'quantum data for classical ML' pipeline is a realistic hybrid. Open: which industrial problems truly need beyond-classical accuracy; how good an initial state is needed; and whether improved classical methods will keep closing the gap.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 0,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>At what number of orbitals does the exact classical problem pass 10¹² configurations? How many qubits is that?</p>"
+  },
+  {
+   "after": 3,
+   "kind": "research",
+   "title": "Sustainability link",
+   "html": "<p>Ammonia synthesis uses roughly 1–2% of world energy; better catalysts, battery cathodes and CO₂ sorbents are the standard motivating cases. The link from a better energy calculation to a deployed technology is long; say so in proposals.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "chem",
+  "intro": "Choose the number of active orbitals and compare the quantum and exact classical problem sizes.",
+  "predict": "How many qubits does a 50-orbital active space need?"
+ },
+ "code": [
+  {
+   "title": "Problem size: qubits versus classical configurations",
+   "lang": "python",
+   "runnable": true,
+   "source": "from math import comb, log10\nprint('orbitals  qubits   exact classical configurations')\nfor M in [2, 10, 18, 24, 54, 76, 150]:\n    dim = comb(M, M // 2) ** 2                  # half filling: choose positions for up and down electrons\n    print(f'{M:8d} {2*M:7d}   10^{log10(dim):5.1f}')",
+   "explain": "Qubits grow linearly; the exact classical problem grows exponentially. Around 18–22 orbitals is the practical exact limit.",
+   "expected": "orbitals  qubits   exact classical configurations\n       2       4   10^  0.6\n      10      20   10^  4.8\n      18      36   10^  9.4\n      24      48   10^ 12.9\n      54     108   10^ 30.6\n      76     152   10^ 43.7\n     150     300   10^ 87.9"
+  },
+  {
+   "title": "VQE energy curve for H₂ across bond lengths",
+   "lang": "python",
+   "file": "labs/go3/m35_h2_curve.py",
+   "runnable": false,
+   "explain": "Uses PennyLane's built-in molecular Hamiltonian to scan the bond length; needs PennyLane with the qchem module.",
+   "expected": ""
+  }
+ ],
+ "takeaways": [
+  "Electronic structure is the application with the firmest case for quantum advantage.",
+  "M orbitals need about 2M qubits; exact classical cost grows exponentially.",
+  "Reliable answers need phase estimation on error-corrected machines.",
+  "Realistic hybrid: quantum computers supply data, classical ML generalises it."
+ ],
+ "quiz": [
+  {
+   "q": "A 60-orbital active space needs about…",
+   "options": [
+    "60 qubits",
+    "120 qubits",
+    "3,600 qubits",
+    "2⁶⁰ qubits"
+   ],
+   "answer": 1,
+   "explain": "Two per orbital."
+  },
+  {
+   "q": "Which algorithm gives guaranteed accuracy but needs error correction?",
+   "options": [
+    "VQE",
+    "QAOA",
+    "Quantum phase estimation",
+    "Quantum kernels"
+   ],
+   "answer": 2,
+   "explain": "QPE."
+  },
+  {
+   "q": "Classical methods struggle most with…",
+   "options": [
+    "Small molecules",
+    "Strongly correlated electrons",
+    "Hydrogen",
+    "Any molecule"
+   ],
+   "answer": 1,
+   "explain": "Many configurations matter at once."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Electronic structure problem",
+   "def": "Finding the energies and states of electrons in a molecule or material."
+  },
+  {
+   "term": "Active space",
+   "def": "The subset of orbitals and electrons treated with high accuracy."
+  },
+  {
+   "term": "Quantum phase estimation",
+   "def": "A fault-tolerant algorithm that reads out an energy as a phase with rigorous accuracy."
+  },
+  {
+   "term": "Strong correlation",
+   "def": "A regime where many electron configurations contribute and mean-field methods fail."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Reiher et al. (2017): Elucidating reaction mechanisms on quantum computers",
+   "url": "https://arxiv.org/abs/1605.03590",
+   "why": "The FeMoco resource estimate that framed the field."
+  },
+  {
+   "title": "Lee et al. (2021): Even more efficient quantum computations of chemistry through tensor hypercontraction",
+   "url": "https://arxiv.org/abs/2011.03494",
+   "why": "Reduced the FeMoco estimate to days."
+  },
+  {
+   "title": "Bauer et al. (2020): Quantum algorithms for quantum chemistry and quantum materials science",
+   "url": "https://arxiv.org/abs/2001.03685",
+   "why": "Review of algorithms and applications."
+  }
+ ]
+}

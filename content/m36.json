@@ -1,0 +1,326 @@
+{
+ "id": "3.6",
+ "go": 3,
+ "slug": "quantum-generative-models",
+ "title": "Quantum generative models and scenario sampling",
+ "minutes": 50,
+ "tag": "Research brief",
+ "systems": [
+  "learn",
+  "quantum",
+  "data"
+ ],
+ "summary": "A circuit is a natural sampler: measure it and bit strings appear with Born-rule probabilities. Born machines and classically trained, quantum-deployed models target the area where advantages are best founded.",
+ "outcomes": [
+  "explain how a Born machine represents a distribution",
+  "train a small Born machine on a target distribution",
+  "state why sampling is a strong candidate for advantage",
+  "describe the 'train classically, sample quantumly' idea"
+ ],
+ "narration_en": "Generative models learn a probability distribution and produce new samples from it: plausible images, demand scenarios, synthetic trips. A quantum circuit does this naturally. Measure it and you get a bit string, drawn with probability equal to the squared amplitude. A circuit used this way is called a Born machine. Training adjusts the gates until the samples follow the data. There is a reason to take this seriously. The best-founded quantum advantages are about sampling: there are circuits whose output distributions are believed to be impossible to sample from classically. Recent theory and experiments on generative quantum advantage build on that. Two obstacles remain. Training by comparing samples runs into the same vanishing-gradient problem as other variational models. And it must be shown that useful real-world distributions, not only artificial ones, benefit. A promising route trains the model on a classical computer, using quantities that are easy to simulate, and uses the quantum device only to draw samples.",
+ "narration_ar": "تتعلم النماذج التوليدية توزيعاً احتمالياً وتنتج منه عينات جديدة: صوراً معقولة، أو سيناريوهات طلب، أو رحلات اصطناعية. والدارة الكمومية تفعل ذلك بطبيعتها: قِسها تحصل على سلسلة بتّات مسحوبة باحتمال يساوي مربع السعة. والدارة المستعملة هكذا تسمى آلة بورن، والتدريب يعدّل البوابات حتى تتبع العينات البيانات. وثمة سبب لأخذ ذلك بجدية: أمتن الأفضليات الكمومية تتعلق بأخذ العينات، فهناك دارات يُعتقد أن توزيعات مخرجاتها يستحيل أخذ عينات منها تقليدياً، وعليها تُبنى نظريات وتجارب حديثة في الأفضلية التوليدية الكمومية. ويبقى عائقان: التدريب بمقارنة العينات يصطدم بمشكلة تلاشي المشتقات نفسها، ولا بد من إثبات أن التوزيعات الواقعية المفيدة، لا المصطنعة فقط، تستفيد. ومن المسارات الواعدة تدريب النموذج على حاسوب تقليدي باستعمال كميات تسهل محاكاتها، واستعمال الجهاز الكمومي لسحب العينات فقط.",
+ "diagram": {
+  "title": "A Born machine",
+  "caption": "Parameters shape amplitudes; measurement draws samples; a loss compares samples with data.",
+  "nodes": [
+   {
+    "id": "data",
+    "label": "Target data",
+    "sub": "samples from a distribution",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "For example 8 demand scenarios with observed frequencies, or binarised images."
+   },
+   {
+    "id": "adv",
+    "label": "Sampling hardness",
+    "sub": "why quantum might win",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Output distributions of suitable circuits are believed hard to sample classically; the basis of generative advantage results."
+   },
+   {
+    "id": "ckt",
+    "label": "Parameterised circuit",
+    "sub": "|ψ(θ)⟩",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Layers of rotations and entangling gates on n qubits define 2ⁿ amplitudes."
+   },
+   {
+    "id": "born",
+    "label": "Born rule sampler",
+    "sub": "p(z) = |⟨z|ψ⟩|²",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Each measurement is one sample. No normalisation constant or Markov chain is needed."
+   },
+   {
+    "id": "loss",
+    "label": "Loss on samples",
+    "sub": "MMD or KL",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Compare model samples with data: maximum mean discrepancy uses only samples; KL needs probabilities."
+   },
+   {
+    "id": "train",
+    "label": "Training",
+    "sub": "quantum or classical",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Parameter shift on hardware, or classical training with simulable losses, then quantum sampling."
+   }
+  ],
+  "edges": [
+   {
+    "from": "ckt",
+    "to": "born",
+    "label": "measure"
+   },
+   {
+    "from": "born",
+    "to": "loss",
+    "label": "samples"
+   },
+   {
+    "from": "data",
+    "to": "loss",
+    "label": "compare"
+   },
+   {
+    "from": "loss",
+    "to": "train",
+    "label": "gradient"
+   },
+   {
+    "from": "train",
+    "to": "ckt",
+    "label": "update"
+   },
+   {
+    "from": "adv",
+    "to": "born",
+    "label": "motivates"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "ckt",
+     "born"
+    ],
+    "text": "Measuring the circuit yields a sample: the Born rule is the generator.",
+    "edges": [
+     [
+      "ckt",
+      "born"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "born",
+     "data",
+     "loss"
+    ],
+    "text": "A loss compares model samples with data.",
+    "edges": [
+     [
+      "born",
+      "loss"
+     ],
+     [
+      "data",
+      "loss"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "loss",
+     "train",
+     "ckt"
+    ],
+    "text": "Training reshapes the circuit.",
+    "edges": [
+     [
+      "loss",
+      "train"
+     ],
+     [
+      "train",
+      "ckt"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "adv",
+     "born"
+    ],
+    "text": "Sampling is where quantum hardness is best understood.",
+    "edges": [
+     [
+      "adv",
+      "born"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "train"
+    ],
+    "text": "Training can sometimes be done classically, sampling quantumly."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The problem",
+   "html": "<p>Planning under uncertainty needs samples: demand scenarios, travel-time distributions, renewable output, synthetic populations. Classical generative models (GANs, diffusion models, normalising flows) do this well at scale. A quantum generative model must offer distributions that are useful <i>and</i> hard to produce classically.</p>"
+  },
+  {
+   "heading": "Born machines",
+   "html": "<p>A quantum circuit Born machine (QCBM) on n qubits defines p<sub>θ</sub>(z) = |⟨z|U(θ)|0⟩|². In the lab, 3 qubits model 8 scenarios. One layer (6 parameters) reaches a KL divergence of 0.24; two layers (12 parameters) reach 0.004. On hardware you only have samples, so the loss is the maximum mean discrepancy (MMD) between model and data samples.</p>"
+  },
+  {
+   "heading": "Why sampling is special",
+   "html": "<p>Random-circuit sampling experiments since 2019 produce distributions that the best known classical algorithms cannot sample in reasonable time at sufficient fidelity. Huang et al. (2025) describe families of generative problems with provable quantum advantage in learning and sampling, with hardware demonstrations. This is a firmer foundation than exists for classification.</p>"
+  },
+  {
+   "heading": "Training and open questions",
+   "html": "<p>MMD losses with global structure show barren plateaus (Rudolph et al., 2023). The workaround of Recio-Armengol, Ahmed and Bowles (2025): choose a circuit family whose MMD loss can be evaluated classically, train on a classical computer at hundreds to a thousand qubits, and use quantum hardware only to sample. Open: which practical distributions benefit; how to verify samples you cannot simulate; how noise changes the learned distribution.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>Train with 1, 2 and 3 layers. Does the mismatch always fall with more layers? What does that say about optimisation?</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "qcbm",
+  "intro": "Train a three-qubit Born machine to match a two-peaked target distribution.",
+  "predict": "Will one layer of rotations and CNOTs be enough to match the target?"
+ },
+ "code": [
+  {
+   "title": "Sampling from a Born machine and scoring with MMD",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\ndef gate(state, U, q, n):            # apply a 2x2 gate U to qubit q of an n-qubit state\n    psi = np.moveaxis(state.reshape([2]*n), n-1-q, 0)\n    psi = np.tensordot(U, psi, axes=1)\n    return np.moveaxis(psi, 0, n-1-q).reshape(-1)\ndef cnot(state, c, t, n):\n    psi = state.reshape([2]*n).copy(); idx = [slice(None)]*n; idx[n-1-c] = 1\n    psi[tuple(idx)] = np.flip(psi[tuple(idx)], axis=(n-1-t) - (1 if t < c else 0))\n    return psi.reshape(-1)\nH = np.array([[1, 1], [1, -1]]) / np.sqrt(2)\nRY = lambda t: np.array([[np.cos(t/2), -np.sin(t/2)], [np.sin(t/2), np.cos(t/2)]])\nrng = np.random.default_rng(9); n = 3\ntarget = np.array([0.02, 0.10, 0.24, 0.10, 0.04, 0.14, 0.28, 0.08])\ndef born(th):                                   # two layers of RY and a ring of CNOTs\n    psi = np.zeros(2**n); psi[0] = 1\n    for layer in th:\n        for q in range(n): psi = gate(psi, RY(layer[q]), q, n)\n        for q in range(n): psi = cnot(psi, q, (q + 1) % n, n)\n    return np.abs(psi)**2\ndef mmd(a, b):                                  # squared MMD between two sets of samples, Gaussian kernel on integers\n    k = lambda u, v: np.exp(-(u[:, None] - v[None, :])**2 / 2.0)\n    return k(a, a).mean() + k(b, b).mean() - 2 * k(a, b).mean()\ndata = rng.choice(8, 2000, p=target)\nfor name, th in [('random circuit', rng.uniform(0, 2*np.pi, (2, n))), ('second random circuit', rng.uniform(0, 2*np.pi, (2, n)))]:\n    samples = rng.choice(8, 2000, p=born(th))\n    print(f'{name:22s}: MMD^2 = {mmd(samples, data):.4f}')\nprint(f'data against fresh data: MMD^2 = {mmd(rng.choice(8, 2000, p=target), data):.4f}  (the floor set by sampling noise)')",
+   "explain": "MMD needs only samples, which is all hardware provides. Training would lower it towards the sampling floor.",
+   "expected": "random circuit        : MMD^2 = 0.0610\nsecond random circuit : MMD^2 = 0.0920\ndata against fresh data: MMD^2 = 0.0012  (the floor set by sampling noise)"
+  },
+  {
+   "title": "Train the Born machine",
+   "lang": "python",
+   "file": "labs/go3/m36_qcbm.py",
+   "runnable": false,
+   "explain": "The lab behind the explorer: Adam on the squared-error loss with exact probabilities, for 1 to 4 layers.",
+   "expected": ""
+  }
+ ],
+ "takeaways": [
+  "A Born machine generates samples by measurement; probabilities are squared amplitudes.",
+  "Sampling is where quantum hardness is best founded.",
+  "Training with sample-based losses can suffer barren plateaus.",
+  "Training classically and sampling quantumly is a promising, scalable design."
+ ],
+ "quiz": [
+  {
+   "q": "In a Born machine, a sample is produced by…",
+   "options": [
+    "Solving an equation",
+    "Measuring the circuit once",
+    "Running a Markov chain",
+    "Classical post-processing only"
+   ],
+   "answer": 1,
+   "explain": "One measurement, one sample."
+  },
+  {
+   "q": "MMD is convenient on hardware because it…",
+   "options": [
+    "Needs exact probabilities",
+    "Needs only samples",
+    "Needs no data",
+    "Removes noise"
+   ],
+   "answer": 1,
+   "explain": "It compares sample sets."
+  },
+  {
+   "q": "'Train on classical, deploy on quantum' uses the quantum device for…",
+   "options": [
+    "Computing gradients",
+    "Sampling from the trained model",
+    "Storing data",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "Only the final sampling."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Generative model",
+   "def": "A model that learns a distribution and produces new samples from it."
+  },
+  {
+   "term": "Born machine",
+   "def": "A quantum circuit used as a generative model via the Born rule."
+  },
+  {
+   "term": "Maximum mean discrepancy",
+   "def": "A distance between distributions computed from samples using a kernel."
+  },
+  {
+   "term": "KL divergence",
+   "def": "A measure of how one probability distribution differs from another."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Benedetti et al. (2019): A generative modeling approach for benchmarking and training shallow quantum circuits",
+   "url": "https://arxiv.org/abs/1801.07686",
+   "why": "Introduced the quantum circuit Born machine."
+  },
+  {
+   "title": "Huang et al. (2025): Generative quantum advantage for classical and quantum problems",
+   "url": "https://arxiv.org/abs/2509.09033",
+   "why": "Theory and demonstrations of generative advantage."
+  },
+  {
+   "title": "Recio-Armengol, Ahmed and Bowles (2025): Train on classical, deploy on quantum",
+   "url": "https://arxiv.org/abs/2503.02934",
+   "why": "Scaling generative QML to a thousand qubits by classical training."
+  },
+  {
+   "title": "Rudolph et al. (2023): Trainability barriers and opportunities in quantum generative modeling",
+   "url": "https://arxiv.org/abs/2305.02881",
+   "why": "Which losses plateau and which do not."
+  }
+ ]
+}

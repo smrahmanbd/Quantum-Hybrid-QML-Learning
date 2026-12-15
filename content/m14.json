@@ -1,0 +1,345 @@
+{
+ "id": "1.4",
+ "go": 1,
+ "slug": "gates-circuits-and-interference",
+ "title": "Gates, circuits and interference",
+ "minutes": 40,
+ "tag": "Foundations",
+ "systems": [
+  "circuit",
+  "quantum"
+ ],
+ "summary": "Gates rotate qubit states; a circuit is a sequence of gates ending in measurement. Interference between computational paths, controlled by phase, is what a quantum algorithm exploits.",
+ "outcomes": [
+  "describe what X, H, RY, RZ and CNOT do",
+  "trace a one-qubit circuit by hand",
+  "predict the output of the H – phase – H circuit",
+  "explain how observing the path destroys interference"
+ ],
+ "narration_en": "A quantum gate is a rotation of the state. The X gate flips zero and one. The Hadamard gate, written H, turns zero into an equal superposition of zero and one. Rotation gates such as R Y and R Z turn the arrow on the Bloch sphere by an angle you choose; these angles will become the trainable parameters of quantum models. A circuit is a list of gates read from left to right, ending in a measurement. Now the key experiment. Apply H, then shift the phase of the one branch, then apply H again. The first H splits the qubit into two paths. The second H brings the paths back together, and they interfere. With no phase shift, the paths to the answer one cancel and you always read zero. With a half-turn phase shift you always read one. If you peek at the path in the middle, the interference disappears and the result is fifty-fifty.",
+ "narration_ar": "البوابة الكمومية دوران للحالة. بوابة X تبدّل الصفر والواحد. وبوابة هادامارد، ورمزها H، تحوّل الصفر إلى تراكب متساوٍ من الصفر والواحد. وبوابات الدوران مثل RY و RZ تدير السهم على كرة بلوخ بزاوية تختارها، وهذه الزوايا ستصبح المعاملات القابلة للتدريب في النماذج الكمومية. والدارة قائمة بوابات تُقرأ من اليسار إلى اليمين وتنتهي بقياس. والآن التجربة الأساسية: طبّق H، ثم أزح طور أحد الفرعين، ثم طبّق H ثانية. البوابة الأولى تقسم الكيوبت إلى مسارين، والثانية تجمعهما فيتداخلان. بلا إزاحة طور تلغي المسارات المؤدية إلى الواحد بعضها بعضاً فتقرأ صفراً دائماً، وبإزاحة نصف دورة تقرأ واحداً دائماً. وإذا اختلست النظر إلى المسار في المنتصف اختفى التداخل وصارت النتيجة مناصفة.",
+ "diagram": {
+  "title": "Split, shift, recombine",
+  "caption": "The H–phase–H circuit is the smallest interference experiment and the seed of most quantum algorithms.",
+  "nodes": [
+   {
+    "id": "in",
+    "label": "Start in |0⟩",
+    "sub": "all qubits reset",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Circuits begin with every qubit in |0⟩."
+   },
+   {
+    "id": "ph",
+    "label": "Phase gate RZ(φ)",
+    "sub": "delay one path",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Multiplies the |1⟩ branch by a phase e^{iφ}. On its own it changes no probability."
+   },
+   {
+    "id": "h1",
+    "label": "First H",
+    "sub": "split into two paths",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "H|0⟩ = (|0⟩ + |1⟩)/√2: the qubit now explores both branches."
+   },
+   {
+    "id": "h2",
+    "label": "Second H",
+    "sub": "recombine the paths",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "H mixes the branches again. Amplitudes that arrive with the same sign add; opposite signs cancel."
+   },
+   {
+    "id": "out",
+    "label": "Measure",
+    "sub": "P(0) = cos²(φ/2)",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "The phase has become a probability. φ = 0 gives 0 with certainty; φ = 180° gives 1."
+   },
+   {
+    "id": "peek",
+    "label": "Peeking",
+    "sub": "which path?",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Measuring in the middle (or noise that leaks information) collapses the paths: no interference, 50/50."
+   }
+  ],
+  "edges": [
+   {
+    "from": "in",
+    "to": "h1",
+    "label": "prepare"
+   },
+   {
+    "from": "h1",
+    "to": "ph",
+    "label": "two paths"
+   },
+   {
+    "from": "ph",
+    "to": "h2",
+    "label": "phase φ"
+   },
+   {
+    "from": "h1",
+    "to": "h2",
+    "label": "other path"
+   },
+   {
+    "from": "h2",
+    "to": "out",
+    "label": "interfere"
+   },
+   {
+    "from": "peek",
+    "to": "ph",
+    "label": "destroys"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "in",
+     "h1"
+    ],
+    "text": "Start in |0⟩ and split with a Hadamard.",
+    "edges": [
+     [
+      "in",
+      "h1"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "h1",
+     "ph"
+    ],
+    "text": "Shift the phase of one branch.",
+    "edges": [
+     [
+      "h1",
+      "ph"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "ph",
+     "h2",
+     "h1"
+    ],
+    "text": "A second Hadamard recombines the branches.",
+    "edges": [
+     [
+      "h1",
+      "h2"
+     ],
+     [
+      "ph",
+      "h2"
+     ],
+     [
+      "h1",
+      "ph"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "h2",
+     "out"
+    ],
+    "text": "The paths interfere: P(0) = cos²(φ/2).",
+    "edges": [
+     [
+      "h2",
+      "out"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "peek",
+     "ph"
+    ],
+    "text": "Peeking at the path removes the interference.",
+    "edges": [
+     [
+      "peek",
+      "ph"
+     ]
+    ]
+   }
+  ]
+ },
+ "components": {
+  "caption": "The gates used in this course.",
+  "rows": [
+   {
+    "name": "X",
+    "purpose": "Flips |0⟩ and |1⟩",
+    "analogy": "A NOT gate"
+   },
+   {
+    "name": "H (Hadamard)",
+    "purpose": "Makes and unmakes equal superpositions",
+    "analogy": "A beam splitter"
+   },
+   {
+    "name": "RY(θ)",
+    "purpose": "Changes the tilt by θ",
+    "analogy": "A dial for probability"
+   },
+   {
+    "name": "RZ(φ)",
+    "purpose": "Changes the phase by φ",
+    "analogy": "A delay line"
+   },
+   {
+    "name": "CNOT",
+    "purpose": "Flips the target if the control is 1",
+    "analogy": "An if-statement; creates entanglement"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Gates are rotations",
+   "html": "<p>Single-qubit gates rotate the Bloch arrow. As matrices acting on the amplitude pair (α, β):</p><div class=\"eq\">H = (1/√2) [[1, 1], [1, −1]] &nbsp; X = [[0, 1], [1, 0]] &nbsp; RY(θ) = [[cos θ/2, −sin θ/2], [sin θ/2, cos θ/2]]</div><p>Gates are reversible and keep the total probability equal to one.</p>"
+  },
+  {
+   "heading": "Interference by hand",
+   "html": "<p>Start in |0⟩. After H: (|0⟩ + |1⟩)/√2. After a phase φ on |1⟩: (|0⟩ + e<sup>iφ</sup>|1⟩)/√2. After the second H the amplitude of |0⟩ is (1 + e<sup>iφ</sup>)/2, so</p><div class=\"eq\">P(0) = cos²(φ/2)</div><p>At φ = 0 the two contributions add (1/2 + 1/2); at φ = 180° they cancel (1/2 − 1/2).</p>"
+  },
+  {
+   "heading": "From this to algorithms",
+   "html": "<p>Every quantum algorithm has this shape: <b>spread</b> into superposition, <b>mark</b> with phases that depend on the problem, <b>recombine</b> so that good answers interfere constructively. In a trainable circuit the phases are parameters, and learning means finding the angles that make the right outputs interfere constructively.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Predict the phase at which reading 0 and 1 are equally likely. Then switch on 'peek' and move the phase again.</p>"
+  },
+  {
+   "after": 2,
+   "kind": "trap",
+   "title": "Common trap",
+   "html": "<p>Superposition alone is not an advantage: a random coin is also 50/50. Interference is what classical randomness cannot do.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "interfere",
+  "intro": "The H – phase – H circuit. Change the phase and watch the chance of reading 0.",
+  "predict": "With a phase of 180°, what is the chance of reading 0?"
+ },
+ "code": [
+  {
+   "title": "Trace the circuit H, RZ(φ), H",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nH = np.array([[1, 1], [1, -1]]) / np.sqrt(2)\nfor deg in [0, 60, 90, 180]:\n    phi = np.radians(deg)\n    P = np.diag([1, np.exp(1j*phi)])          # phase on the |1> branch\n    psi = H @ P @ H @ np.array([1, 0])\n    print(f'phase {deg:3d}: P(0) = {abs(psi[0])**2:.3f}   cos^2(phi/2) = {np.cos(phi/2)**2:.3f}')",
+   "explain": "Matrix multiplication is all a simulator does. The two columns agree.",
+   "expected": "phase   0: P(0) = 1.000   cos^2(phi/2) = 1.000\nphase  60: P(0) = 0.750   cos^2(phi/2) = 0.750\nphase  90: P(0) = 0.500   cos^2(phi/2) = 0.500\nphase 180: P(0) = 0.000   cos^2(phi/2) = 0.000"
+  }
+ ],
+ "takeaways": [
+  "Gates are reversible rotations of the state.",
+  "H – phase – H gives P(0) = cos²(φ/2): phase becomes probability.",
+  "Peeking at the path destroys interference.",
+  "Algorithms spread, mark with phases, and recombine."
+ ],
+ "quiz": [
+  {
+   "q": "H applied to |0⟩ gives…",
+   "options": [
+    "|1⟩",
+    "An equal superposition",
+    "|0⟩",
+    "A measurement"
+   ],
+   "answer": 1,
+   "explain": "(|0⟩ + |1⟩)/√2."
+  },
+  {
+   "q": "In H – RZ(φ) – H with φ = 90°, P(0) is…",
+   "options": [
+    "0",
+    "0.25",
+    "0.5",
+    "1"
+   ],
+   "answer": 2,
+   "explain": "cos²(45°) = 0.5."
+  },
+  {
+   "q": "Measuring the qubit between the two H gates…",
+   "options": [
+    "Has no effect",
+    "Doubles the signal",
+    "Removes interference, giving 50/50",
+    "Always gives 0"
+   ],
+   "answer": 2,
+   "explain": "The path information destroys the superposition."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Gate",
+   "def": "A reversible operation that transforms qubit states."
+  },
+  {
+   "term": "Hadamard gate",
+   "def": "The gate that maps |0⟩ to an equal superposition and back."
+  },
+  {
+   "term": "Interference",
+   "def": "Addition or cancellation of amplitudes that reach the same outcome by different paths."
+  },
+  {
+   "term": "Circuit",
+   "def": "A sequence of gates applied to qubits, usually ending in measurement."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Nielsen and Chuang: Quantum Computation and Quantum Information",
+   "url": "https://doi.org/10.1017/CBO9780511976667",
+   "why": "Chapters 1 and 4 cover gates and circuits."
+  },
+  {
+   "title": "PennyLane Codebook",
+   "url": "https://pennylane.ai/codebook",
+   "why": "Short coding exercises on gates and circuits."
+  }
+ ]
+}

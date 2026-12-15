@@ -1,0 +1,314 @@
+{
+ "id": "3.7",
+ "go": 3,
+ "slug": "error-correction-and-the-fault-tolerant-roadmap",
+ "title": "Error correction and the fault-tolerant roadmap",
+ "minutes": 50,
+ "tag": "Research brief",
+ "systems": [
+  "quantum",
+  "noise",
+  "apply"
+ ],
+ "summary": "Error correction turns many noisy physical qubits into a few reliable logical ones. Below a threshold, larger codes suppress errors exponentially. This brief covers surface-code arithmetic and what it means for QML.",
+ "outcomes": [
+  "explain how redundancy and syndrome measurement protect a logical qubit",
+  "estimate logical error rate and qubit overhead for a surface code",
+  "interpret 'below threshold' experiments",
+  "say which QML ideas change with fault tolerance"
+ ],
+ "narration_en": "You cannot copy a qubit, and you cannot look at it without disturbing it. So how can errors be corrected? The answer is to spread one logical qubit across many physical qubits in an entangled code, and to measure only joint properties, called syndromes, that reveal whether an error occurred without revealing the stored information. In the surface code, the standard design, a logical qubit of distance d uses about two d squared physical qubits and survives up to about d over two errors per round. If the physical error rate is below a threshold of roughly one percent, each increase of the distance by two divides the logical error rate by a constant factor. In late 2024 this exponential suppression was demonstrated experimentally, and since then several platforms have shown tens of logical qubits. Newer codes promise many fewer physical qubits per logical qubit. For machine learning, fault tolerance removes the noise wall, and the question becomes which learning algorithms deserve those precious logical qubits.",
+ "narration_ar": "لا يمكن نسخ كيوبت، ولا النظر إليه دون إفساده. فكيف تُصحَّح الأخطاء؟ الجواب أن نوزّع كيوبتاً منطقياً واحداً على كيوبتات فيزيائية كثيرة في ترميز متشابك، وأن نقيس خصائص مشتركة فقط تسمى المتلازمات، تكشف وقوع خطأ من دون كشف المعلومة المخزّنة. في الترميز السطحي، وهو التصميم القياسي، يستعمل الكيوبت المنطقي ذو المسافة d نحو اثنين في d تربيع كيوبتاً فيزيائياً ويتحمل نحو نصف d من الأخطاء في كل دورة. وإذا كان معدل الخطأ الفيزيائي دون عتبة تقارب واحداً بالمئة فإن كل زيادة للمسافة بمقدار اثنين تقسم معدل الخطأ المنطقي على عامل ثابت. وفي أواخر عام 2024 أُثبت هذا الكبح الأسّي تجريبياً، ومنذئذ عرضت منصات عدة عشرات الكيوبتات المنطقية. وتَعِد ترميزات أحدث بعدد أقل كثيراً من الكيوبتات الفيزيائية لكل كيوبت منطقي. ولتعلم الآلة، تزيل الحوسبة المتسامحة مع الأخطاء جدار الضجيج، ويصبح السؤال: أي خوارزميات التعلم تستحق تلك الكيوبتات المنطقية الثمينة؟",
+ "diagram": {
+  "title": "From physical to logical qubits",
+  "caption": "Redundancy plus syndrome measurement plus decoding gives exponential suppression below threshold.",
+  "nodes": [
+   {
+    "id": "phys",
+    "label": "Physical qubits",
+    "sub": "error p per operation",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Today's best devices: two-qubit error roughly 0.05–0.5% depending on platform."
+   },
+   {
+    "id": "th",
+    "label": "Threshold",
+    "sub": "p below about 1%",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "The break-even error rate of the code. Below it, bigger is better; above it, bigger is worse."
+   },
+   {
+    "id": "code",
+    "label": "Code of distance d",
+    "sub": "≈ 2d² physical qubits",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Data qubits hold the logical state; measure qubits repeatedly check parities (syndromes)."
+   },
+   {
+    "id": "dec",
+    "label": "Decoder",
+    "sub": "classical, real time",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "A classical algorithm, increasingly machine-learned, infers the most likely errors from syndromes fast enough to keep up."
+   },
+   {
+    "id": "log",
+    "label": "Logical qubit",
+    "sub": "p_L ≈ 0.1 (p/p_th)^((d+1)/2)",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Each step d → d + 2 multiplies the logical error by p/p_th. At p = 0.1%, that is ten times fewer errors."
+   },
+   {
+    "id": "app",
+    "label": "Applications",
+    "sub": "100s–1,000s of logical qubits",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Chemistry and materials first; then algorithms with large speed-ups. Runtime is set by slow logical gates."
+   }
+  ],
+  "edges": [
+   {
+    "from": "phys",
+    "to": "code",
+    "label": "build"
+   },
+   {
+    "from": "code",
+    "to": "dec",
+    "label": "syndromes"
+   },
+   {
+    "from": "dec",
+    "to": "log",
+    "label": "correct"
+   },
+   {
+    "from": "th",
+    "to": "log",
+    "label": "condition"
+   },
+   {
+    "from": "log",
+    "to": "app",
+    "label": "enable"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "phys"
+    ],
+    "text": "Physical qubits are noisy."
+   },
+   {
+    "focus": [
+     "phys",
+     "code"
+    ],
+    "text": "Encode one logical qubit in about 2d² of them.",
+    "edges": [
+     [
+      "phys",
+      "code"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "code",
+     "dec"
+    ],
+    "text": "Measure syndromes; a classical decoder infers errors.",
+    "edges": [
+     [
+      "code",
+      "dec"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "dec",
+     "log",
+     "th"
+    ],
+    "text": "Below threshold, logical errors fall exponentially with d.",
+    "edges": [
+     [
+      "dec",
+      "log"
+     ],
+     [
+      "th",
+      "log"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "log",
+     "app"
+    ],
+    "text": "Enough logical qubits open the applications that need depth.",
+    "edges": [
+     [
+      "log",
+      "app"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The problem",
+   "html": "<p>Useful algorithms need 10⁶ to 10¹² gates. Physical error rates are 10⁻³ to 10⁻⁴. The gap can only be closed by <b>error correction</b>: encoding that makes the logical error rate as small as needed, at a cost in qubits and time.</p>"
+  },
+  {
+   "heading": "Surface-code arithmetic",
+   "html": "<div class=\"eq\">p<sub>L</sub> ≈ 0.1 × (p / p<sub>th</sub>)<sup>(d+1)/2</sup>, &nbsp; qubits per logical ≈ 2d²</div><p>With p = 0.1% and p<sub>th</sub> = 1%: d = 11 gives p<sub>L</sub> ≈ 10⁻⁷ with 242 physical qubits; d = 25 gives 10⁻¹⁴ with 1,250. One hundred logical qubits at d = 25 need about 125,000 physical qubits, before counting the factories that produce the non-Clifford (T) gates.</p>"
+  },
+  {
+   "heading": "Where hardware stands",
+   "html": "<p>Google's Willow processor (2024) showed logical error falling by about a factor of two with each increase of code distance, up to distance 7: operation below threshold. Trapped-ion and neutral-atom platforms have since reported tens of logical qubits and logical gates, and roadmaps target hundreds of logical qubits around 2029–2030. High-rate <b>qLDPC codes</b> promise roughly ten times fewer physical qubits per logical qubit than the surface code. Treat vendor dates as targets, not facts.</p>"
+  },
+  {
+   "heading": "What changes for QML, and open questions",
+   "html": "<p>With fault tolerance, depth is no longer the limit, so variational heuristics lose their main justification. Candidates for logical qubits: quantum simulation feeding ML; linear-algebra routines with end-to-end accounting; learning with quantum memory; streaming algorithms with provable memory advantages on classical data (2026 theory suggests fewer than 100 logical qubits could suffice for some tasks). Open: data loading costs, and whether speed-ups exceed the roughly 10⁴–10⁶ slowdown of logical gates.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>You need 500 logical qubits with error 10⁻¹² per step. What distance and how many physical qubits at 0.1% physical error? What if hardware only reaches 0.5%?</p>"
+  },
+  {
+   "after": 2,
+   "kind": "trap",
+   "title": "Common trap",
+   "html": "<p>Confusing physical and logical qubits. '1,000 qubits' on a slide may mean one or two logical qubits' worth of protection.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "qec",
+  "intro": "Set the physical error rate, code distance and number of logical qubits.",
+  "predict": "If the physical error rate is above the threshold, does a bigger code help?"
+ },
+ "code": [
+  {
+   "title": "Surface-code budget",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\ndef budget(p, target, logical, pth=0.01):\n    d = 3\n    while 0.1 * (p / pth) ** ((d + 1) / 2) > target: d += 2\n    return d, 2 * d * d, logical * 2 * d * d\nfor p in [0.005, 0.002, 0.001, 0.0005]:\n    d, per, total = budget(p, 1e-12, 500)\n    print(f'physical error {100*p:.2f}%: distance {d:3d}, {per:5d} physical per logical, {total:>10,} physical qubits for 500 logical')",
+   "explain": "Halving the physical error rate cuts the qubit bill sharply: hardware quality and code overhead trade against each other.",
+   "expected": "physical error 0.50%: distance  73, 10658 physical per logical,  5,329,000 physical qubits for 500 logical\nphysical error 0.20%: distance  31,  1922 physical per logical,    961,000 physical qubits for 500 logical\nphysical error 0.10%: distance  23,  1058 physical per logical,    529,000 physical qubits for 500 logical\nphysical error 0.05%: distance  17,   578 physical per logical,    289,000 physical qubits for 500 logical"
+  }
+ ],
+ "takeaways": [
+  "Error correction encodes one logical qubit in about 2d² physical qubits (surface code).",
+  "Below threshold, logical error falls exponentially with distance.",
+  "Exponential suppression was demonstrated in 2024; tens of logical qubits now exist.",
+  "Fault tolerance shifts QML from shallow heuristics to algorithms with proven gains."
+ ],
+ "quiz": [
+  {
+   "q": "A distance-9 surface-code logical qubit uses about…",
+   "options": [
+    "9 physical qubits",
+    "18",
+    "162",
+    "1,000"
+   ],
+   "answer": 2,
+   "explain": "2 × 9² = 162."
+  },
+  {
+   "q": "Above the threshold error rate, increasing the code distance…",
+   "options": [
+    "Reduces logical errors",
+    "Increases logical errors",
+    "Has no effect",
+    "Removes noise"
+   ],
+   "answer": 1,
+   "explain": "More qubits add more errors than they fix."
+  },
+  {
+   "q": "Syndrome measurements reveal…",
+   "options": [
+    "The stored logical information",
+    "Whether and where errors occurred, not the data",
+    "The amplitudes",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "Parities, not the encoded state."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Surface code",
+   "def": "A quantum error-correcting code on a 2D grid of qubits with local parity checks."
+  },
+  {
+   "term": "Code distance",
+   "def": "The minimum number of physical errors needed to cause an undetected logical error."
+  },
+  {
+   "term": "Syndrome",
+   "def": "The pattern of parity-check outcomes used to infer errors."
+  },
+  {
+   "term": "qLDPC code",
+   "def": "Quantum low-density parity-check code: a family with higher encoding rates than the surface code."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Google Quantum AI (2024): Quantum error correction below the surface code threshold",
+   "url": "https://arxiv.org/abs/2408.13687",
+   "why": "The demonstration of exponential suppression."
+  },
+  {
+   "title": "Bravyi et al. (2024): High-threshold and low-overhead fault-tolerant quantum memory",
+   "url": "https://arxiv.org/abs/2308.07915",
+   "why": "The qLDPC code behind IBM's roadmap."
+  },
+  {
+   "title": "Babbush et al. (2021): Focus beyond quadratic speedups for error-corrected quantum advantage",
+   "url": "https://arxiv.org/abs/2011.04149",
+   "why": "Why only large speed-ups survive overhead."
+  },
+  {
+   "title": "Gidney and Ekerå (2021): How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits",
+   "url": "https://arxiv.org/abs/1905.09749",
+   "why": "A model end-to-end resource estimate."
+  }
+ ]
+}

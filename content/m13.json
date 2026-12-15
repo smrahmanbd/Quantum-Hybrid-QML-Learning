@@ -1,0 +1,305 @@
+{
+ "id": "1.3",
+ "go": 1,
+ "slug": "measurement-and-shots",
+ "title": "Measurement and shots",
+ "minutes": 30,
+ "tag": "Foundations",
+ "systems": [
+  "quantum",
+  "data"
+ ],
+ "summary": "A single measurement gives one bit. Probabilities and averages are estimated by repeating the circuit, and the error falls only as one over the square root of the number of shots.",
+ "outcomes": [
+  "explain why one run of a circuit is not enough",
+  "estimate a probability from shot counts",
+  "use the 1/√shots law to plan the number of shots",
+  "connect shot noise to the cost of quantum machine learning"
+ ],
+ "narration_en": "A quantum computer never shows you its amplitudes. When you measure a qubit you get a single zero or one, and the superposition is destroyed. To learn the chance of reading one, you must prepare the same state again and measure again, many times. Each repetition is called a shot. If seven hundred of one thousand shots return one, your estimate is zero point seven. But it is only an estimate. Its typical error shrinks like one over the square root of the number of shots. That law is harsh: to make the estimate ten times more accurate you need one hundred times more shots. Every output of a quantum machine learning model is such an average, so shot noise sits inside every prediction and every gradient. Counting shots is the quantum version of counting compute time, and you will do it throughout this course.",
+ "narration_ar": "لا يُظهر الحاسوب الكمومي سعاته أبداً. حين تقيس كيوبتاً تحصل على صفر واحد أو واحد، ويزول التراكب. ولمعرفة احتمال قراءة واحد عليك أن تحضّر الحالة نفسها من جديد وتقيسها مرات كثيرة، وكل تكرار يسمى لقطة. فإذا أعادت سبعمئة لقطة من ألف القيمة واحد كان تقديرك سبعة من عشرة. لكنه مجرد تقدير، وخطؤه المعتاد يتناقص بمقلوب الجذر التربيعي لعدد اللقطات. وهذا قانون قاسٍ: لتحسين الدقة عشر مرات تحتاج إلى مئة ضعف من اللقطات. وكل مخرج لنموذج تعلم آلي كمومي هو متوسط من هذا النوع، ولذلك يدخل ضجيج اللقطات في كل تنبؤ وكل مشتقة. وعدّ اللقطات هو المقابل الكمومي لحساب زمن التشغيل، وستفعله طوال هذا المقرر.",
+ "diagram": {
+  "title": "From one bit to an estimate",
+  "caption": "Prepare, measure, repeat: the estimate tightens slowly as shots accumulate.",
+  "nodes": [
+   {
+    "id": "prep",
+    "label": "Prepare the state",
+    "sub": "run the circuit",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Every shot starts from scratch: reset the qubits and run the same gates again."
+   },
+   {
+    "id": "meas",
+    "label": "Measure",
+    "sub": "one bit per qubit",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Measurement returns 0 or 1 and collapses the state. There is no way to read the amplitudes directly."
+   },
+   {
+    "id": "count",
+    "label": "Count outcomes",
+    "sub": "how many 1s?",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "data",
+    "detail": "After N shots you have counts. The fraction of 1s estimates P(1)."
+   },
+   {
+    "id": "est",
+    "label": "Estimate",
+    "sub": "p̂ = ones / N",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "The estimate of a probability or of an average such as ⟨Z⟩ = P(0) − P(1)."
+   },
+   {
+    "id": "err",
+    "label": "Shot noise",
+    "sub": "error ≈ √(p(1−p)/N)",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "The standard error of the estimate. It shrinks like 1/√N."
+   },
+   {
+    "id": "cost",
+    "label": "Cost",
+    "sub": "shots × circuits",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Total machine time is the number of different circuits times the shots for each. This is the budget of every hybrid algorithm."
+   }
+  ],
+  "edges": [
+   {
+    "from": "prep",
+    "to": "meas",
+    "label": "shot"
+   },
+   {
+    "from": "meas",
+    "to": "count",
+    "label": "repeat N"
+   },
+   {
+    "from": "count",
+    "to": "est",
+    "label": "fraction"
+   },
+   {
+    "from": "err",
+    "to": "est",
+    "label": "blurs"
+   },
+   {
+    "from": "est",
+    "to": "cost",
+    "label": "accuracy costs"
+   },
+   {
+    "from": "cost",
+    "to": "prep",
+    "label": "more shots"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "prep",
+     "meas"
+    ],
+    "text": "One shot: prepare and measure. You get one bit.",
+    "edges": [
+     [
+      "prep",
+      "meas"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "meas",
+     "count"
+    ],
+    "text": "Repeat N times and count.",
+    "edges": [
+     [
+      "meas",
+      "count"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "count",
+     "est"
+    ],
+    "text": "The fraction is your estimate.",
+    "edges": [
+     [
+      "count",
+      "est"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "err",
+     "est"
+    ],
+    "text": "Its error shrinks like 1/√N.",
+    "edges": [
+     [
+      "err",
+      "est"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "est",
+     "cost",
+     "prep"
+    ],
+    "text": "More accuracy means many more shots.",
+    "edges": [
+     [
+      "est",
+      "cost"
+     ],
+     [
+      "cost",
+      "prep"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "One shot, one bit",
+   "html": "<p>Measurement turns amplitudes into a single random outcome and <b>collapses</b> the state. To see a probability you repeat the whole circuit. If <i>k</i> of <i>N</i> shots give 1:</p><div class=\"eq\">p̂ = k / N</div>"
+  },
+  {
+   "heading": "The 1/√N law",
+   "html": "<p>The typical error (standard error) of p̂ is</p><div class=\"eq\">SE = √( p(1 − p) / N )</div><p>For p = 0.25: 100 shots give ±0.043, 10,000 shots give ±0.0043. <b>Ten times the accuracy costs a hundred times the shots.</b></p>"
+  },
+  {
+   "heading": "Why this matters for learning",
+   "html": "<p>A quantum model's prediction is an average, so it carries shot noise. Its gradient is a difference of such averages, so it is noisier still. Hardware also has <b>readout error</b>: a 0 is sometimes recorded as 1. Planning shots, and mitigating readout error, are part of every experiment in Go 2 and Go 3.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Set 100 shots and step through several run numbers. How far does the estimate wander? Now use 2,500 shots.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "shots",
+  "intro": "Estimate P(1) from a limited number of shots and watch the running estimate settle.",
+  "predict": "To halve the typical error, how many times more shots do you need?"
+ },
+ "code": [
+  {
+   "title": "Shots and standard error",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nrng = np.random.default_rng(1)\np = np.sin(np.radians(60)/2)**2          # true P(1) = 0.25\nfor N in [100, 1000, 10000, 100000]:\n    ones = rng.binomial(N, p)\n    se = np.sqrt(p*(1-p)/N)\n    print(f'{N:>6} shots: estimate {ones/N:.4f}, expected error +/- {se:.4f}')",
+   "explain": "Each row uses ten times more shots; the expected error shrinks by about 3.2 (the square root of ten).",
+   "expected": "100 shots: estimate 0.2500, expected error +/- 0.0433\n  1000 shots: estimate 0.2450, expected error +/- 0.0137\n 10000 shots: estimate 0.2500, expected error +/- 0.0043\n100000 shots: estimate 0.2479, expected error +/- 0.0014"
+  }
+ ],
+ "takeaways": [
+  "One measurement gives one bit and destroys the superposition.",
+  "Probabilities are estimated from many shots.",
+  "Error shrinks like 1/√shots: 10× accuracy costs 100× shots.",
+  "Shot counts are the budget of every hybrid algorithm."
+ ],
+ "quiz": [
+  {
+   "q": "400 of 1,000 shots give 1. The estimate of P(1) is…",
+   "options": [
+    "0.04",
+    "0.4",
+    "0.6",
+    "4"
+   ],
+   "answer": 1,
+   "explain": "400/1000."
+  },
+  {
+   "q": "To cut shot noise by a factor of 5 you need…",
+   "options": [
+    "5× shots",
+    "10× shots",
+    "25× shots",
+    "125× shots"
+   ],
+   "answer": 2,
+   "explain": "Error ∝ 1/√N, so 5² = 25."
+  },
+  {
+   "q": "After measuring a qubit and reading 1, the qubit is…",
+   "options": [
+    "Still in superposition",
+    "In state |1⟩",
+    "Destroyed physically",
+    "In state |0⟩"
+   ],
+   "answer": 1,
+   "explain": "The state collapses to what was read."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Shot",
+   "def": "One execution of a circuit followed by measurement."
+  },
+  {
+   "term": "Collapse",
+   "def": "The change of a quantum state to the outcome that was measured."
+  },
+  {
+   "term": "Shot noise",
+   "def": "Statistical error from estimating averages with a finite number of shots."
+  },
+  {
+   "term": "Readout error",
+   "def": "A hardware error where the recorded bit differs from the qubit's actual outcome."
+  }
+ ],
+ "resources": [
+  {
+   "title": "IBM Quantum Learning: Fundamentals of quantum algorithms",
+   "url": "https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms",
+   "why": "Free course; early lessons cover measurement and sampling."
+  },
+  {
+   "title": "Cerezo et al. (2021): Variational quantum algorithms",
+   "url": "https://arxiv.org/abs/2012.09265",
+   "why": "Section on measurement cost in hybrid algorithms."
+  }
+ ]
+}

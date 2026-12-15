@@ -1,0 +1,327 @@
+{
+ "id": "2.6",
+ "go": 2,
+ "slug": "vqe-finding-ground-states",
+ "title": "VQE: finding ground states",
+ "minutes": 50,
+ "tag": "Build",
+ "systems": [
+  "quantum",
+  "learn",
+  "apply"
+ ],
+ "summary": "The variational quantum eigensolver prepares a trial state, measures its energy term by term and lets a classical optimiser lower it. It is the template for hybrid algorithms in chemistry and materials.",
+ "outcomes": [
+  "state the variational principle",
+  "write a Hamiltonian as a sum of Pauli terms",
+  "run VQE on a two-qubit hydrogen model",
+  "explain chemical accuracy and the measurement cost"
+ ],
+ "narration_en": "Many questions in chemistry and materials science reduce to one: what is the lowest energy a system of electrons can have? The variational quantum eigensolver, V Q E, attacks this with the hybrid loop. The energy operator, called the Hamiltonian, is written as a weighted sum of simple measurements called Pauli terms. A parameterised circuit prepares a trial state. The quantum processor measures each term; the weighted sum is the energy of the trial state. The variational principle guarantees that this energy can never be lower than the true ground-state energy. So a classical optimiser simply pushes the energy down. In this module you run V Q E for a two-qubit model of the hydrogen molecule. One angle takes you from the simple starting guess to the exact answer, a difference of about twenty thousandths of a hartree. Chemistry needs errors below about one point six thousandths, which sets a demanding shot budget.",
+ "narration_ar": "تؤول أسئلة كثيرة في الكيمياء وعلم المواد إلى سؤال واحد: ما أدنى طاقة يمكن أن يبلغها نظام من الإلكترونات؟ يعالج الحالّ الكمومي التغايري VQE هذا السؤال بالحلقة الهجينة. يُكتب مؤثر الطاقة، ويسمى الهاملتوني، مجموعاً موزوناً لقياسات بسيطة تسمى حدود باولي. تحضّر دارة ذات معاملات حالة تجريبية، ويقيس المعالج الكمومي كل حد، والمجموع الموزون هو طاقة الحالة التجريبية. ويضمن المبدأ التغايري أن هذه الطاقة لا تقل أبداً عن طاقة الحالة الأرضية الحقيقية، فيكفي أن يدفع المحسِّن التقليدي الطاقة نزولاً. ستشغّل في هذه الوحدة VQE لنموذج بكيوبتين لجزيء الهيدروجين: زاوية واحدة تنقلك من التخمين الأولي البسيط إلى الجواب الدقيق، والفرق نحو عشرين جزءاً من ألف من الهارتري. والكيمياء تحتاج إلى أخطاء دون نحو واحد وستة أعشار من الألف، وهذا يفرض ميزانية لقطات كبيرة.",
+ "diagram": {
+  "title": "The VQE loop",
+  "caption": "A Hamiltonian split into Pauli terms, a trial state, term-by-term measurement and a classical minimiser.",
+  "nodes": [
+   {
+    "id": "ham",
+    "label": "Hamiltonian H",
+    "sub": "Σ cᵢ Pᵢ (Pauli terms)",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "The molecule's energy operator, mapped to qubits. H₂ in a minimal basis reduces to 5 terms on 2 qubits."
+   },
+   {
+    "id": "opt",
+    "label": "Optimiser",
+    "sub": "lower the energy",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Any minimiser. The energy landscape of small molecules is smooth; large ansätze face barren plateaus."
+   },
+   {
+    "id": "ans",
+    "label": "Ansatz |ψ(θ)⟩",
+    "sub": "trial state",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Starts from the Hartree–Fock state and applies parameterised excitations. Here: one angle mixing |01⟩ and |10⟩."
+   },
+   {
+    "id": "meas",
+    "label": "Measure each term",
+    "sub": "⟨Pᵢ⟩ from shots",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Z-type terms are read directly; X or Y terms need a basis-change gate before measurement."
+   },
+   {
+    "id": "en",
+    "label": "Energy E(θ)",
+    "sub": "Σ cᵢ ⟨Pᵢ⟩ ≥ E₀",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "The variational principle: always an upper bound on the ground-state energy."
+   },
+   {
+    "id": "acc",
+    "label": "Chemical accuracy",
+    "sub": "1.6 mHa",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "About 1 kcal/mol. Reaching it needs roughly 10⁵–10⁶ shots per term here, and far more for larger molecules."
+   }
+  ],
+  "edges": [
+   {
+    "from": "ham",
+    "to": "meas",
+    "label": "terms"
+   },
+   {
+    "from": "ans",
+    "to": "meas",
+    "label": "state"
+   },
+   {
+    "from": "opt",
+    "to": "ans",
+    "label": "angles"
+   },
+   {
+    "from": "meas",
+    "to": "en",
+    "label": "weighted sum"
+   },
+   {
+    "from": "en",
+    "to": "opt",
+    "label": "minimise"
+   },
+   {
+    "from": "acc",
+    "to": "en",
+    "label": "target"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "ham"
+    ],
+    "text": "Write the energy operator as a sum of Pauli terms."
+   },
+   {
+    "focus": [
+     "ans"
+    ],
+    "text": "Prepare a trial state with tunable angles."
+   },
+   {
+    "focus": [
+     "ham",
+     "ans",
+     "meas"
+    ],
+    "text": "Measure each term on that state.",
+    "edges": [
+     [
+      "ans",
+      "meas"
+     ],
+     [
+      "ham",
+      "meas"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "meas",
+     "en"
+    ],
+    "text": "The weighted sum is the energy, never below the true minimum.",
+    "edges": [
+     [
+      "meas",
+      "en"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "en",
+     "opt",
+     "ans"
+    ],
+    "text": "A classical optimiser lowers it.",
+    "edges": [
+     [
+      "en",
+      "opt"
+     ],
+     [
+      "opt",
+      "ans"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "acc",
+     "en"
+    ],
+    "text": "Chemistry demands errors below 1.6 mHa.",
+    "edges": [
+     [
+      "acc",
+      "en"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Step 1: the variational principle",
+   "html": "<p>For any state |ψ⟩,</p><div class=\"eq\">E(θ) = ⟨ψ(θ)|H|ψ(θ)⟩ ≥ E₀</div><p>where E₀ is the ground-state energy. Lower is always better, and you never undershoot (apart from noise).</p>"
+  },
+  {
+   "heading": "Step 2: the Hamiltonian as Pauli terms",
+   "html": "<p>The two-qubit hydrogen model near its equilibrium bond length is</p><div class=\"eq\">H = −1.0524 II + 0.3979 IZ − 0.3979 ZI − 0.0113 ZZ + 0.1809 XX (hartree)</div><p>Each term is measured separately. A molecule with M orbitals has of order M⁴ terms, which is why measurement cost dominates VQE.</p>"
+  },
+  {
+   "heading": "Step 3: ansatz and optimisation",
+   "html": "<p>Start in the Hartree–Fock state |01⟩ (one electron pair in the lower orbital). A single angle θ mixes in the excited configuration: cos(θ/2)|01⟩ + sin(θ/2)|10⟩. E(0) = −1.8369 Ha; the minimum, at θ ≈ −12.8°, is −1.8572 Ha. The 20.3 mHa gained is the <b>correlation energy</b>.</p>"
+  },
+  {
+   "heading": "Step 4: what limits VQE",
+   "html": "<p>Three things: the <b>number of shots</b> (error per term falls as 1/√shots, and thousands of terms must be measured); <b>noise</b>, which raises the measured energy; and <b>optimisation</b> of large ansätze. For industrially relevant molecules, resource studies conclude that fault-tolerant algorithms such as quantum phase estimation, not VQE, are the realistic route (module 3.5).</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 2,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Find the angle that brings you within chemical accuracy. Then set 1,000 shots per term and see how the reading jumps.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "vqe",
+  "intro": "Turn one circuit parameter and watch the energy of a hydrogen-molecule model.",
+  "predict": "Is the best angle large (near 90°) or small (near 10°)?"
+ },
+ "code": [
+  {
+   "title": "VQE for a two-qubit hydrogen model",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nI = np.eye(2); Z = np.diag([1., -1.]); X = np.array([[0., 1.], [1., 0.]])\nkron = np.kron                                   # kron(A, B): A on qubit 1, B on qubit 0\nHam = -1.0524*kron(I, I) + 0.3979*kron(I, Z) - 0.3979*kron(Z, I) - 0.0113*kron(Z, Z) + 0.1809*kron(X, X)\ndef state(th):                                   # cos(th/2)|01> + sin(th/2)|10>\n    psi = np.zeros(4); psi[1] = np.cos(th/2); psi[2] = np.sin(th/2); return psi\nE = lambda th: state(th) @ Ham @ state(th)\nth = 0.0\nfor step in range(60):                           # gradient descent with the parameter-shift rule\n    grad = (E(th + np.pi/2) - E(th - np.pi/2)) / 2\n    th -= 0.8 * grad\nexact = np.linalg.eigvalsh(Ham)[0]\nprint(f'Hartree-Fock energy  {E(0.0):.4f} Ha')\nprint(f'VQE energy           {E(th):.4f} Ha at theta = {np.degrees(th):.1f} deg')\nprint(f'exact ground state   {exact:.4f} Ha, VQE error {abs(1000*(E(th)-exact)):.3f} mHa')",
+   "explain": "VQE recovers the exact ground-state energy of this small model.",
+   "expected": "Hartree-Fock energy  -1.8369 Ha\nVQE energy           -1.8572 Ha at theta = -12.8 deg\nexact ground state   -1.8572 Ha, VQE error 0.000 mHa"
+  },
+  {
+   "title": "VQE for H₂ in PennyLane",
+   "lang": "python",
+   "file": "labs/go2/m26_vqe_pennylane.py",
+   "runnable": false,
+   "explain": "The same Hamiltonian as a PennyLane observable with an optimiser; needs PennyLane.",
+   "expected": ""
+  }
+ ],
+ "takeaways": [
+  "The measured energy of any trial state is an upper bound on the ground-state energy.",
+  "Hamiltonians are measured as sums of Pauli terms.",
+  "VQE = ansatz + term-by-term measurement + classical minimiser.",
+  "Shot cost and noise limit VQE; large molecules need fault-tolerant methods."
+ ],
+ "quiz": [
+  {
+   "q": "The variational principle says the trial energy is…",
+   "options": [
+    "Always below E₀",
+    "Never below E₀",
+    "Equal to E₀",
+    "Unrelated to E₀"
+   ],
+   "answer": 1,
+   "explain": "E(θ) ≥ E₀."
+  },
+  {
+   "q": "Chemical accuracy is about…",
+   "options": [
+    "1.6 Ha",
+    "0.16 Ha",
+    "1.6 mHa",
+    "1.6 µHa"
+   ],
+   "answer": 2,
+   "explain": "About 1 kcal/mol."
+  },
+  {
+   "q": "The dominant cost of VQE on hardware is usually…",
+   "options": [
+    "Classical optimisation time",
+    "The number of measurements (shots × terms)",
+    "Compiling the circuit",
+    "Memory"
+   ],
+   "answer": 1,
+   "explain": "Many terms, each needing many shots."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Hamiltonian",
+   "def": "The operator whose expectation value is a system's energy."
+  },
+  {
+   "term": "Variational principle",
+   "def": "The energy of any trial state is at least the ground-state energy."
+  },
+  {
+   "term": "Pauli term",
+   "def": "A product of Pauli operators (I, X, Y, Z) on several qubits; Hamiltonians are sums of them."
+  },
+  {
+   "term": "Chemical accuracy",
+   "def": "An energy error of about 1.6 millihartree (1 kcal/mol), needed for reliable chemistry."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Peruzzo et al. (2014): A variational eigenvalue solver on a photonic quantum processor",
+   "url": "https://arxiv.org/abs/1304.3061",
+   "why": "The original VQE paper."
+  },
+  {
+   "title": "Tilly et al. (2022): The variational quantum eigensolver: a review of methods and best practices",
+   "url": "https://arxiv.org/abs/2111.05176",
+   "why": "Comprehensive review, including costs."
+  },
+  {
+   "title": "PennyLane demo: A brief overview of VQE",
+   "url": "https://pennylane.ai/qml/demos/tutorial_vqe",
+   "why": "A worked H₂ example."
+  }
+ ]
+}

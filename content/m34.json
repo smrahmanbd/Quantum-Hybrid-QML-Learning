@@ -1,0 +1,325 @@
+{
+ "id": "3.4",
+ "go": 3,
+ "slug": "quantum-ml-for-traffic-and-mobility-data",
+ "title": "Hybrid QML for traffic and mobility data",
+ "minutes": 55,
+ "tag": "Research brief",
+ "systems": [
+  "data",
+  "learn",
+  "apply"
+ ],
+ "summary": "Traffic forecasting, incident detection and demand prediction are popular QML test beds. This brief covers hybrid networks and quantum reservoirs for time series, and how to evaluate them against simple baselines.",
+ "outcomes": [
+  "describe a hybrid quantum–classical network for time series",
+  "build a quantum reservoir computer for one-step forecasting",
+  "split time-series data without leakage",
+  "evaluate against persistence and linear baselines"
+ ],
+ "narration_en": "Traffic and mobility data are a natural test bed: plentiful, noisy and tied to decisions. Two hybrid designs dominate the literature. The first puts a small parameterised circuit inside a classical network, for example after an encoder that compresses recent traffic readings to a handful of angles. The second is quantum reservoir computing. Here the circuit is fixed and random. Recent readings are fed in as rotations, a few expectation values are read out, and only a linear layer on top is trained, by ordinary least squares. There are no quantum gradients, so no barren plateaus and far fewer circuit runs. In this module you build such a reservoir for a synthetic daily flow pattern and compare it with two baselines: tomorrow equals today, and a linear model on the same inputs. The reservoir is roughly level with the linear model. That is the honest finding for most current studies, and learning to show it clearly is the skill.",
+ "narration_ar": "بيانات المرور والتنقل ميدان اختبار طبيعي: وفيرة ومشوّشة ومرتبطة بالقرارات. ويغلب على الأدبيات تصميمان هجينان. الأول يضع دارة صغيرة ذات معاملات داخل شبكة تقليدية، مثلاً بعد مرمّز يضغط قراءات المرور الأخيرة إلى بضع زوايا. والثاني حوسبة الخزّان الكمومي: الدارة فيه ثابتة وعشوائية، تُدخَل القراءات الأخيرة على هيئة دورانات، وتُقرأ بضع قيم متوقعة، ولا تُدرَّب إلا طبقة خطية فوقها بالمربعات الصغرى العادية. لا مشتقات كمومية، فلا هضاب قاحلة، وعدد تشغيلات الدارة أقل بكثير. ستبني في هذه الوحدة خزّاناً كهذا لنمط تدفق يومي اصطناعي وتقارنه بخطّي أساس: الغد يساوي اليوم، ونموذج خطي على المدخلات نفسها. والخزّان يكاد يساوي النموذج الخطي. وهذه هي النتيجة الأمينة لمعظم الدراسات الحالية، والمهارة أن تُظهرها بوضوح.",
+ "diagram": {
+  "title": "A quantum reservoir forecaster",
+  "caption": "A fixed circuit turns recent readings into features; only a classical linear layer is trained.",
+  "nodes": [
+   {
+    "id": "ts",
+    "label": "Traffic series",
+    "sub": "hourly flow, normalised",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Counts from a detector, scaled to [0, 1]. Daily and weekly cycles plus noise."
+   },
+   {
+    "id": "base",
+    "label": "Baselines",
+    "sub": "persistence, linear, tuned ML",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "'Next = now', a linear model on the same window, and a tuned classical model. The comparison that gives the result meaning."
+   },
+   {
+    "id": "res",
+    "label": "Quantum reservoir",
+    "sub": "fixed random circuit",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Feed the last w readings as RY rotations on one qubit, interleaved with fixed random entangling layers. Nothing here is trained."
+   },
+   {
+    "id": "feat",
+    "label": "Readout features",
+    "sub": "⟨Zᵢ⟩, ⟨ZᵢZⱼ⟩",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "A handful of expectation values. Each needs shots on hardware."
+   },
+   {
+    "id": "lin",
+    "label": "Linear readout",
+    "sub": "ridge regression",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Train weights by least squares to predict the next reading. Fast, convex, classical."
+   },
+   {
+    "id": "eval",
+    "label": "Evaluation",
+    "sub": "split by time",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Train on earlier hours, test on later ones. Report error against each baseline, with uncertainty."
+   }
+  ],
+  "edges": [
+   {
+    "from": "ts",
+    "to": "res",
+    "label": "window of inputs"
+   },
+   {
+    "from": "res",
+    "to": "feat",
+    "label": "measure"
+   },
+   {
+    "from": "feat",
+    "to": "lin",
+    "label": "train"
+   },
+   {
+    "from": "lin",
+    "to": "eval",
+    "label": "forecast"
+   },
+   {
+    "from": "base",
+    "to": "eval",
+    "label": "compare"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "ts"
+    ],
+    "text": "Start with a normalised traffic series."
+   },
+   {
+    "focus": [
+     "ts",
+     "res"
+    ],
+    "text": "Feed a short window into a fixed random circuit.",
+    "edges": [
+     [
+      "ts",
+      "res"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "res",
+     "feat"
+    ],
+    "text": "Read out a few expectation values.",
+    "edges": [
+     [
+      "res",
+      "feat"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "feat",
+     "lin"
+    ],
+    "text": "Train only a linear layer on those features.",
+    "edges": [
+     [
+      "feat",
+      "lin"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "lin",
+     "eval"
+    ],
+    "text": "Test on later data.",
+    "edges": [
+     [
+      "lin",
+      "eval"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "base",
+     "eval"
+    ],
+    "text": "Compare with persistence and a linear model.",
+    "edges": [
+     [
+      "base",
+      "eval"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The problem",
+   "html": "<p>Short-term traffic forecasting supports signal control, traveller information and incident response. Classical methods range from seasonal models to graph neural networks. QML studies typically use a few sensors and under 20 simulated qubits. The research question is not 'can a quantum model forecast?' (it can) but 'does it add anything over a matched classical model?'</p>"
+  },
+  {
+   "heading": "Two hybrid designs",
+   "html": "<ul><li><b>Hybrid network</b>: classical encoder → parameterised circuit → classical head, trained end to end. Flexible, but needs quantum gradients.</li><li><b>Quantum reservoir</b>: fixed circuit → measured features → linear regression. No quantum gradients; training cost is one pass over the data.</li></ul><p>Quantum LSTM and quantum graph networks replace small blocks of their classical counterparts with circuits in the same spirit.</p>"
+  },
+  {
+   "heading": "The lab result",
+   "html": "<p>For the synthetic daily pattern with sensor noise 0.05: persistence error 0.110, linear model 0.105, 4-qubit reservoir 0.094. With 2 or 3 qubits the reservoir is worse than the linear model; with zero noise the linear model wins. Differences of this size are within what changing the random seed produces. Conclusion: comparable, not superior.</p>"
+  },
+  {
+   "heading": "Evaluation rules and open questions",
+   "html": "<p>Split by time, never randomly. Standardise using training data only. Report several seeds and a noise model or hardware run. Count shots: features × shots × time steps. Open: do physical reservoirs (analogue neutral-atom or photonic systems) offer richer dynamics than cheap classical reservoirs? Is there structure in network traffic data, such as graph symmetries, that a quantum model can exploit?</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 2,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>Find a setting where the reservoir clearly beats the linear model, and one where it clearly loses. What does that tell you about reporting a single configuration?</p>"
+  },
+  {
+   "after": 3,
+   "kind": "trap",
+   "title": "Common trap",
+   "html": "<p>Random train/test splits of a time series let the model see the future. Reported accuracies then mean nothing.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "reservoir",
+  "intro": "Forecast the next hour of traffic with a quantum reservoir and with two classical baselines.",
+  "predict": "Will a 4-qubit reservoir beat a linear model on the same three past readings by a wide margin?"
+ },
+ "code": [
+  {
+   "title": "Quantum reservoir forecasting against baselines",
+   "lang": "python",
+   "file": "labs/go3/m34_reservoir.py",
+   "runnable": false,
+   "explain": "The lab behind the explorer: builds the series, the reservoir features and the baselines, and prints the three errors over five seeds.",
+   "expected": ""
+  },
+  {
+   "title": "Leakage-free evaluation of any forecaster",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nrng = np.random.default_rng(8); T = 220; t = np.arange(T)\nu = 0.5 + 0.28*np.sin(2*np.pi*t/24) + 0.12*np.sin(2*np.pi*t/6 + 1)*np.sin(2*np.pi*t/24) + 0.05*rng.standard_normal(T)\nw = 3; idx = np.arange(w, T - 1); y = u[idx + 1]\nF = np.column_stack([np.ones(len(idx))] + [u[idx - j] for j in range(w)])   # linear features: last 3 readings\ndef ridge(Ftr, ytr, Fte): return Fte @ np.linalg.solve(Ftr.T @ Ftr + 1e-4*np.eye(Ftr.shape[1]), Ftr.T @ ytr)\nrmse = lambda a, b: np.sqrt(np.mean((a - b)**2))\ndef neighbours(tr, te):                              # a 'model' that copies the two training hours nearest in time\n    return np.array([y[tr[np.argsort(np.abs(idx[tr] - idx[i]))[:2]]].mean() for i in te])\ncut = 140; a = np.arange(len(idx)); perm = rng.permutation(len(idx))\nfor name, tr, te in [('split by time', a[:cut], a[cut:]), ('random split ', perm[:cut], perm[cut:])]:\n    print(f'{name}: linear {rmse(ridge(F[tr], y[tr], F[te]), y[te]):.3f}   copy-the-neighbours {rmse(neighbours(tr, te), y[te]):.3f}   persistence {rmse(u[idx][te], y[te]):.3f}')\nprint('Under a random split, copying neighbouring hours looks like the best model: that is leakage.')",
+   "explain": "A model that merely copies nearby hours looks excellent under a random split and fails under a time split. Always split time series by time.",
+   "expected": "split by time: linear 0.107   copy-the-neighbours 0.245   persistence 0.113\nrandom split : linear 0.116   copy-the-neighbours 0.102   persistence 0.109\nUnder a random split, copying neighbouring hours looks like the best model: that is leakage."
+  }
+ ],
+ "takeaways": [
+  "Hybrid networks train a circuit end to end; reservoirs train only a linear readout.",
+  "Reservoirs avoid quantum gradients and barren plateaus.",
+  "On the toy series the reservoir is comparable to a linear model, not superior.",
+  "Split by time, use baselines, report seeds and shot counts."
+ ],
+ "quiz": [
+  {
+   "q": "In quantum reservoir computing, what is trained?",
+   "options": [
+    "All circuit angles",
+    "Only the classical linear readout",
+    "The entangling gates",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "The circuit is fixed."
+  },
+  {
+   "q": "The correct split for traffic time series is…",
+   "options": [
+    "Random rows",
+    "By time: earlier for training, later for testing",
+    "By sensor name",
+    "No split"
+   ],
+   "answer": 1,
+   "explain": "Avoid leakage from the future."
+  },
+  {
+   "q": "A reservoir with error 0.094 versus a linear model at 0.105, on one seed, shows…",
+   "options": [
+    "Quantum advantage",
+    "A small difference that needs more seeds and baselines",
+    "That linear models are useless",
+    "Nothing can be concluded ever"
+   ],
+   "answer": 1,
+   "explain": "Within seed-to-seed variation."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Quantum reservoir computing",
+   "def": "Using a fixed quantum system to transform inputs into features, with only a classical readout trained."
+  },
+  {
+   "term": "Persistence forecast",
+   "def": "Predicting that the next value equals the current one; the simplest baseline."
+  },
+  {
+   "term": "Data leakage",
+   "def": "Information from the test period reaching the model during training."
+  },
+  {
+   "term": "Ridge regression",
+   "def": "Linear least squares with a small penalty on the weights."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Fujii and Nakajima (2017): Harnessing disordered-ensemble quantum dynamics for machine learning",
+   "url": "https://arxiv.org/abs/1602.08159",
+   "why": "The founding quantum reservoir computing paper."
+  },
+  {
+   "title": "Bowles, Ahmed and Schuld (2024): Better than classical?",
+   "url": "https://arxiv.org/abs/2403.07059",
+   "why": "Benchmarking practice that applies equally to forecasting."
+  },
+  {
+   "title": "Caro et al. (2022): Generalization in quantum machine learning from few training data",
+   "url": "https://arxiv.org/abs/2111.05292",
+   "why": "Theory: generalisation error scales with the number of trainable gates."
+  }
+ ]
+}

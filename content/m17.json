@@ -1,0 +1,314 @@
+{
+ "id": "1.7",
+ "go": 1,
+ "slug": "the-hybrid-loop",
+ "title": "The hybrid loop: who does what",
+ "minutes": 35,
+ "tag": "System",
+ "systems": [
+  "learn",
+  "quantum",
+  "data"
+ ],
+ "summary": "In a hybrid algorithm the quantum processor estimates numbers from shots and a classical computer optimises. Accuracy is paid for in circuit runs, so budgets shape every design choice.",
+ "outcomes": [
+  "draw the hybrid loop and label each part",
+  "count circuit runs for a training job",
+  "explain how shot noise disturbs training",
+  "list what stays classical in a hybrid model"
+ ],
+ "narration_en": "A hybrid algorithm is a conversation between two machines. The classical computer sends a set of angles. The quantum processor runs the circuit with those angles many times and sends back averages. The classical computer computes the loss and its slope, picks new angles and sends them back. This repeats hundreds of times. Almost everything is classical: loading and scaling the data, choosing which data points to use, computing the loss, running the optimiser, and often a classical neural network before or after the circuit. The quantum processor has one job: estimating numbers that come from a quantum state. Because those numbers are estimated from shots, they are noisy. With too few shots the slope points the wrong way and training wobbles. With many shots each step is expensive. In the explorer you will trade shots against steps under a budget, the central engineering choice of hybrid quantum machine learning.",
+ "narration_ar": "الخوارزمية الهجينة حوار بين آلتين. يرسل الحاسوب التقليدي مجموعة زوايا، فيشغّل المعالج الكمومي الدارة بتلك الزوايا مرات كثيرة ويعيد متوسطات. ثم يحسب الحاسوب التقليدي الخسارة وميلها ويختار زوايا جديدة ويرسلها، ويتكرر ذلك مئات المرات. ومعظم العمل تقليدي: تحميل البيانات وتقييسها، واختيار النقاط، وحساب الخسارة، وتشغيل المحسِّن، وغالباً شبكة عصبية تقليدية قبل الدارة أو بعدها. وللمعالج الكمومي مهمة واحدة: تقدير أعداد تنشأ من حالة كمومية. ولأن هذه الأعداد تُقدَّر من اللقطات فهي مشوّشة. بلقطات قليلة يشير الميل إلى الاتجاه الخاطئ ويتذبذب التدريب، وبلقطات كثيرة تصبح كل خطوة مكلفة. ستوازن في المستكشف بين اللقطات والخطوات ضمن ميزانية، وهذا هو الخيار الهندسي المحوري في تعلم الآلة الكمومي الهجين.",
+ "diagram": {
+  "title": "The hybrid loop",
+  "caption": "Classical pre-processing and optimisation wrap a small quantum evaluation that is paid for in shots.",
+  "nodes": [
+   {
+    "id": "pre",
+    "label": "Classical pre-processing",
+    "sub": "scale, reduce, embed",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Standardise features, reduce dimension (for example with PCA or a neural network) so that the data fit on a few qubits."
+   },
+   {
+    "id": "opt",
+    "label": "Optimiser",
+    "sub": "Adam, SPSA, COBYLA",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "A classical routine. Gradient-based (with parameter shift) or gradient-free (SPSA uses two circuits per step regardless of the number of parameters)."
+   },
+   {
+    "id": "qpu",
+    "label": "Quantum processor",
+    "sub": "runs the circuit",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Executes the parameterised circuit for the requested number of shots and returns bit strings."
+   },
+   {
+    "id": "est",
+    "label": "Estimates",
+    "sub": "averages from shots",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Expectation values or kernel entries, each with shot noise and hardware noise."
+   },
+   {
+    "id": "post",
+    "label": "Classical post-processing",
+    "sub": "loss, layers, decisions",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Computes the loss; may pass the quantum outputs through further classical layers."
+   },
+   {
+    "id": "bud",
+    "label": "Budget",
+    "sub": "circuits × shots",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Machine time is limited and queued. The budget bounds parameters, data points, shots and iterations."
+   }
+  ],
+  "edges": [
+   {
+    "from": "pre",
+    "to": "qpu",
+    "label": "encoded data"
+   },
+   {
+    "from": "opt",
+    "to": "qpu",
+    "label": "angles"
+   },
+   {
+    "from": "qpu",
+    "to": "est",
+    "label": "bit strings"
+   },
+   {
+    "from": "est",
+    "to": "post",
+    "label": "numbers"
+   },
+   {
+    "from": "post",
+    "to": "opt",
+    "label": "loss, gradient"
+   },
+   {
+    "from": "bud",
+    "to": "qpu",
+    "label": "limits"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "pre",
+     "qpu"
+    ],
+    "text": "Data are prepared classically and encoded.",
+    "edges": [
+     [
+      "pre",
+      "qpu"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "opt",
+     "qpu"
+    ],
+    "text": "The optimiser sends angles.",
+    "edges": [
+     [
+      "opt",
+      "qpu"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "qpu",
+     "est"
+    ],
+    "text": "The processor returns bit strings; averages follow.",
+    "edges": [
+     [
+      "qpu",
+      "est"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "est",
+     "post"
+    ],
+    "text": "Classical code computes the loss.",
+    "edges": [
+     [
+      "est",
+      "post"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "post",
+     "opt"
+    ],
+    "text": "The optimiser proposes new angles.",
+    "edges": [
+     [
+      "post",
+      "opt"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "bud",
+     "qpu"
+    ],
+    "text": "All of it must fit a budget of circuit runs.",
+    "edges": [
+     [
+      "bud",
+      "qpu"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Division of labour",
+   "html": "<p><b>Classical</b>: data handling, feature reduction, the loss, the optimiser, any neural-network layers, error mitigation arithmetic. <b>Quantum</b>: preparing a state and sampling it. A hybrid quantum neural network is mostly a classical network with one small quantum layer.</p>"
+  },
+  {
+   "heading": "Counting circuit runs",
+   "html": "<p>For one gradient step with the parameter-shift rule:</p><div class=\"eq\">runs = (2P + 1) × (data points in the batch) × shots</div><p>Example: P = 20 parameters, batch of 20, 1,000 shots: 41 × 20 × 1,000 = 820,000 runs per step. A hundred steps is 82 million runs, about 23 hours at 1 ms per shot.</p>"
+  },
+  {
+   "heading": "Noise inside the loop",
+   "html": "<p>Shot noise makes the measured gradient jitter. Optimisers that average over steps (Adam) tolerate some noise; so does <b>SPSA</b>, which estimates a gradient from just two circuits by perturbing all parameters at once. Hardware noise adds a bias that more shots do not remove; that needs error mitigation (module 2.8).</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>You have a budget of 20,000 circuit runs. Find shots and steps that reach a loss below 0.002.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "hybridloop",
+  "intro": "Train the one-qubit model with a finite number of shots per circuit.",
+  "predict": "With only 5 shots per circuit, will training still converge?"
+ },
+ "code": [
+  {
+   "title": "Training with shot noise",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nrng = np.random.default_rng(0)\ndef measure(th, shots):                  # estimate <Z> = cos(th) from shots\n    ones = rng.binomial(shots, (1 - np.cos(th)) / 2)\n    return 1 - 2 * ones / shots\nfor shots in [10, 100, 1000]:\n    th = 0.4\n    for _ in range(30):\n        slope = (measure(th + np.pi/2, shots) - measure(th - np.pi/2, shots)) / 2\n        th -= 0.3 * 2 * (measure(th, shots) + 0.5) * slope\n    print(f'{shots:>5} shots: final output {np.cos(th):+.3f} (target -0.500), runs used {30*3*shots:,}')",
+   "explain": "More shots give a steadier result at a proportional cost.",
+   "expected": "10 shots: final output -0.703 (target -0.500), runs used 900\n  100 shots: final output -0.537 (target -0.500), runs used 9,000\n 1000 shots: final output -0.471 (target -0.500), runs used 90,000"
+  }
+ ],
+ "takeaways": [
+  "The quantum processor only estimates numbers; everything else is classical.",
+  "Runs per step = (2P + 1) × batch × shots.",
+  "Shot noise makes gradients jitter; hardware noise adds bias.",
+  "Budgets decide circuit size, data size and accuracy."
+ ],
+ "quiz": [
+  {
+   "q": "Which task runs on the quantum processor?",
+   "options": [
+    "Computing the loss",
+    "Running the optimiser",
+    "Preparing and sampling the circuit",
+    "Scaling the data"
+   ],
+   "answer": 2,
+   "explain": "Only state preparation and sampling."
+  },
+  {
+   "q": "P = 10, batch = 5, shots = 100. Runs per gradient step?",
+   "options": [
+    "1,000",
+    "5,000",
+    "10,500",
+    "21,000"
+   ],
+   "answer": 2,
+   "explain": "(2×10 + 1) × 5 × 100 = 10,500."
+  },
+  {
+   "q": "More shots cannot remove…",
+   "options": [
+    "Shot noise",
+    "Statistical jitter",
+    "Bias from hardware noise",
+    "Sampling error"
+   ],
+   "answer": 2,
+   "explain": "Bias needs error mitigation or correction."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Expectation value",
+   "def": "The average of a measured quantity over many shots."
+  },
+  {
+   "term": "SPSA",
+   "def": "Simultaneous perturbation stochastic approximation: an optimiser that estimates a gradient from two evaluations."
+  },
+  {
+   "term": "Ansatz",
+   "def": "The chosen structure of a parameterised circuit."
+  },
+  {
+   "term": "Hybrid quantum neural network",
+   "def": "A classical neural network containing a parameterised quantum circuit as one layer."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Cerezo et al. (2021): Variational quantum algorithms",
+   "url": "https://arxiv.org/abs/2012.09265",
+   "why": "The reference review of the hybrid loop."
+  },
+  {
+   "title": "Mari et al. (2020): Transfer learning in hybrid classical-quantum neural networks",
+   "url": "https://arxiv.org/abs/1912.08278",
+   "why": "The 'dressed circuit': classical layers around a quantum one."
+  }
+ ]
+}

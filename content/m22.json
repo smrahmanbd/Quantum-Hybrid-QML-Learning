@@ -1,0 +1,323 @@
+{
+ "id": "2.2",
+ "go": 2,
+ "slug": "data-encoding-and-feature-maps",
+ "title": "Data encoding and feature maps",
+ "minutes": 45,
+ "tag": "Build",
+ "systems": [
+  "data",
+  "circuit"
+ ],
+ "summary": "How data enter the circuit decides what a quantum model can express. Angle encoding makes the model a Fourier series; repeating the encoding adds frequencies; amplitude encoding is compact but costly to prepare.",
+ "outcomes": [
+  "encode a feature as a rotation angle",
+  "compare angle, basis and amplitude encoding",
+  "explain why a re-uploading model is a Fourier series",
+  "choose the number of encoding repetitions for a target function"
+ ],
+ "narration_en": "A quantum circuit cannot read a spreadsheet. Data must be written into the state by gates, and this choice is the most important design decision in quantum machine learning. In angle encoding each feature becomes the angle of a rotation, one feature per qubit. In amplitude encoding a vector of two to the n numbers becomes the amplitudes of n qubits: very compact, but preparing such a state generally needs a long circuit. The surprise is what angle encoding implies. Because a rotation by x contributes sines and cosines of x, the output of the circuit, as a function of x, is a Fourier series. Encode x once and only the first frequency is available. Encode it several times, between trainable layers, and higher frequencies appear. This is called data re-uploading. The trainable gates only set the coefficients. So the encoding fixes the family of functions, and training picks one member of it.",
+ "narration_ar": "لا تستطيع الدارة الكمومية قراءة جدول بيانات. يجب كتابة البيانات في الحالة بواسطة بوابات، وهذا الاختيار أهم قرار تصميمي في تعلم الآلة الكمومي. في الترميز الزاوي تصبح كل سمة زاوية دوران، سمة لكل كيوبت. وفي ترميز السعات يصبح متجه من اثنين أس n عدداً سعات n كيوبتاً: مدمج جداً، لكن تحضير هذه الحالة يحتاج عموماً إلى دارة طويلة. والمفاجأة هي ما يترتب على الترميز الزاوي: لأن الدوران بزاوية x يُدخل جيوب x وجيوب تمامها، يكون مخرج الدارة بدلالة x سلسلة فورييه. إذا رمّزت x مرة واحدة توافر التردد الأول فقط، وإذا رمّزته عدة مرات بين طبقات قابلة للتدريب ظهرت ترددات أعلى، ويسمى ذلك إعادة رفع البيانات. والبوابات القابلة للتدريب تحدد المعاملات فقط. فالترميز يحدد عائلة الدوال، والتدريب يختار عضواً منها.",
+ "diagram": {
+  "title": "Encoding decides expressivity",
+  "caption": "The encoding gates fix which frequencies exist; the trainable gates only set their weights.",
+  "nodes": [
+   {
+    "id": "x",
+    "label": "Feature x",
+    "sub": "scaled to an angle",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "A number rescaled to a sensible range such as [−π, π]. Scaling is part of the model."
+   },
+   {
+    "id": "amp",
+    "label": "Amplitude encoding",
+    "sub": "2ⁿ values on n qubits",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Stores a normalised vector as amplitudes. Compact, but state preparation can need of order 2ⁿ gates."
+   },
+   {
+    "id": "enc",
+    "label": "Angle encoding",
+    "sub": "RX(x), RY(x) or RZ(x)",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "One rotation per feature. Cheap and hardware-friendly; one qubit per feature."
+   },
+   {
+    "id": "re",
+    "label": "Re-uploading",
+    "sub": "encode, train, encode, …",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Repeat the encoding L times, with trainable layers in between."
+   },
+   {
+    "id": "fs",
+    "label": "Fourier series",
+    "sub": "frequencies 0 … L",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "The model output is Σ c_k e^{ikx}. Encoding fixes the frequencies; trainable gates fix the coefficients c_k."
+   },
+   {
+    "id": "lim",
+    "label": "Expressivity limit",
+    "sub": "too few frequencies",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "If the target needs frequency 3 and the model has L = 2, no amount of training helps."
+   }
+  ],
+  "edges": [
+   {
+    "from": "x",
+    "to": "enc",
+    "label": "rotate"
+   },
+   {
+    "from": "enc",
+    "to": "re",
+    "label": "repeat"
+   },
+   {
+    "from": "re",
+    "to": "fs",
+    "label": "implies"
+   },
+   {
+    "from": "amp",
+    "to": "fs",
+    "label": "alternative"
+   },
+   {
+    "from": "lim",
+    "to": "fs",
+    "label": "bounds"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "x",
+     "enc"
+    ],
+    "text": "A feature enters as a rotation angle.",
+    "edges": [
+     [
+      "x",
+      "enc"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "enc",
+     "re"
+    ],
+    "text": "Repeat the encoding between trainable layers.",
+    "edges": [
+     [
+      "enc",
+      "re"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "re",
+     "fs"
+    ],
+    "text": "The output is a Fourier series with frequencies up to L.",
+    "edges": [
+     [
+      "re",
+      "fs"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "lim",
+     "fs"
+    ],
+    "text": "Too few repetitions and the target is out of reach.",
+    "edges": [
+     [
+      "lim",
+      "fs"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "amp"
+    ],
+    "text": "Amplitude encoding is compact but expensive to prepare."
+   }
+  ]
+ },
+ "components": {
+  "caption": "Three ways to load data.",
+  "rows": [
+   {
+    "name": "Basis encoding",
+    "purpose": "Bits → basis states",
+    "analogy": "Writing a number in binary"
+   },
+   {
+    "name": "Angle encoding",
+    "purpose": "One feature per rotation",
+    "analogy": "Setting one dial per feature"
+   },
+   {
+    "name": "Amplitude encoding",
+    "purpose": "2ⁿ features in n qubits",
+    "analogy": "A hologram: compact, hard to make"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Step 1: scale, then rotate",
+   "html": "<p>Rescale each feature to an angle range, then apply a rotation: <code>RX(x)</code> on |0⟩ gives ⟨Z⟩ = cos x. With one qubit per feature, d features need d qubits. To fit more features on few qubits, reduce dimension classically first (PCA, or a neural network).</p>"
+  },
+  {
+   "heading": "Step 2: a model is a Fourier series",
+   "html": "<p>For a circuit that encodes x with L rotation gates, the output is exactly</p><div class=\"eq\">f(x) = Σ<sub>k = −L…L</sub> c<sub>k</sub> e<sup>ikx</sup></div><p>(Schuld, Sweke and Meyer, 2021). With L = 1 the model can only produce a + b cos x + c sin x. A target containing sin 3x needs L ≥ 3.</p>"
+  },
+  {
+   "heading": "Step 3: choose the encoding like a kernel",
+   "html": "<p>The encoding plays the role that a kernel or a feature map plays in classical learning. Too few frequencies: underfit. Very many: the model can fit noise and its kernel values concentrate (module 2.5). A practical recipe: start with L = 1 to 3, scale features so that one period covers the data range, and compare with a classical Fourier or kernel model of the same size.</p>"
+  },
+  {
+   "heading": "Amplitude encoding and its fine print",
+   "html": "<p>Amplitude encoding stores N numbers in log₂ N qubits, which is behind famous exponential speed-up claims. The fine print: preparing an arbitrary such state takes about N gates, or needs a quantum memory (QRAM) that does not exist at scale. If loading the data costs as much as processing them classically, the speed-up is gone.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>For the 'sin x + sin 3x' target, find the smallest L that fits. Then try the square wave: does the error ever reach zero?</p>"
+  },
+  {
+   "after": 3,
+   "kind": "trap",
+   "title": "Common trap",
+   "html": "<p>\"We encode 1,024 features in 10 qubits\" says nothing about cost until the state-preparation circuit is counted.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "fourier",
+  "intro": "Choose how many times the input is encoded and see the best fit the model can reach.",
+  "predict": "The target contains sin 3x. What is the smallest L that can fit it?"
+ },
+ "code": [
+  {
+   "title": "One qubit, L encodings, frequencies up to L",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nRX = lambda t: np.array([[np.cos(t/2), -1j*np.sin(t/2)], [-1j*np.sin(t/2), np.cos(t/2)]])\nRY = lambda t: np.array([[np.cos(t/2), -np.sin(t/2)], [np.sin(t/2), np.cos(t/2)]])\nrng = np.random.default_rng(3)\nxs = np.linspace(-np.pi, np.pi, 64, endpoint=False)\nfor L in [1, 2, 3]:\n    th = rng.uniform(0, 2*np.pi, (L + 1, 2))\n    def f(x):\n        psi = np.array([1, 0], complex)\n        for l in range(L):\n            psi = RX(x) @ RY(th[l, 0]) @ RX(th[l, 1]) @ psi     # trainable block, then encode x\n        psi = RY(th[L, 0]) @ psi\n        return abs(psi[0])**2 - abs(psi[1])**2\n    spec = np.abs(np.fft.rfft([f(x) for x in xs])) / len(xs)\n    print(f'L = {L}: frequencies present:', [k for k, a in enumerate(spec) if a > 1e-6])",
+   "explain": "A Fourier transform of the model output shows exactly the frequencies 0…L, whatever the random trainable angles are.",
+   "expected": "L = 1: frequencies present: [0, 1]\nL = 2: frequencies present: [0, 1, 2]\nL = 3: frequencies present: [0, 1, 2, 3]"
+  }
+ ],
+ "takeaways": [
+  "The encoding is the most important design choice in a quantum model.",
+  "Angle encoding makes the model a Fourier series; L encodings give frequencies up to L.",
+  "Trainable gates set coefficients, not frequencies.",
+  "Amplitude encoding is compact but usually expensive to prepare."
+ ],
+ "quiz": [
+  {
+   "q": "A circuit encodes x with 4 rotation gates. Its highest frequency in x is…",
+   "options": [
+    "1",
+    "2",
+    "4",
+    "16"
+   ],
+   "answer": 2,
+   "explain": "Frequencies up to L = 4."
+  },
+  {
+   "q": "What do the trainable gates control?",
+   "options": [
+    "Which frequencies exist",
+    "The Fourier coefficients",
+    "The number of qubits",
+    "The data scaling"
+   ],
+   "answer": 1,
+   "explain": "They set the coefficients."
+  },
+  {
+   "q": "The catch with amplitude encoding is…",
+   "options": [
+    "It needs too many qubits",
+    "State preparation is generally expensive",
+    "It cannot represent vectors",
+    "It forbids entanglement"
+   ],
+   "answer": 1,
+   "explain": "Arbitrary state preparation costs about N gates."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Feature map",
+   "def": "The circuit that writes classical data into a quantum state."
+  },
+  {
+   "term": "Angle encoding",
+   "def": "Encoding a feature as the angle of a rotation gate."
+  },
+  {
+   "term": "Data re-uploading",
+   "def": "Repeating the data-encoding gates several times within the circuit."
+  },
+  {
+   "term": "Amplitude encoding",
+   "def": "Encoding a normalised vector in the amplitudes of a quantum state."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Schuld, Sweke and Meyer (2021): Effect of data encoding on the expressive power of variational quantum machine learning models",
+   "url": "https://arxiv.org/abs/2008.08605",
+   "why": "Shows quantum models are Fourier series."
+  },
+  {
+   "title": "Pérez-Salinas et al. (2020): Data re-uploading for a universal quantum classifier",
+   "url": "https://arxiv.org/abs/1907.02085",
+   "why": "Introduced re-uploading."
+  },
+  {
+   "title": "Aaronson (2015): Read the fine print",
+   "url": "https://doi.org/10.1038/nphys3272",
+   "why": "The classic caution about data loading and speed-up claims."
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+"1.1": [
+"Every extra qubit doubles the description",
+"Memory needed to store the state of n qubits, on a logarithmic scale; a laptop's 16 GiB is passed at 30 qubits."
+],
+"1.2": [
+"Tilt sets the chance of reading 1",
+"As the qubit's arrow tilts from |0⟩ to |1⟩, the chance of reading 1 rises as sin²(θ/2)."
+],
+"1.3": [
+"Estimates settle slowly: the 1/√N law",
+"The typical error of an estimate from N shots; a hundred times more shots buy only ten times more accuracy."
+],
+"1.4": [
+"Split, shift the phase, recombine",
+"The first H splits the qubit into two paths, RZ delays one, and the second H makes them interfere: P(0) = cos²(φ/2)."
+],
+"1.5": [
+"H then CNOT makes a Bell pair",
+"A Hadamard superposes the first qubit and a CNOT links the second to it: (|00⟩ + |11⟩)/√2. The pair scores 2.83 in the CHSH test."
+],
+"1.6": [
+"Gradient descent turns the angle downhill",
+"The loss of the one-qubit model as its angle is trained; a good learning rate reaches zero in a few steps."
+],
+"1.7": [
+"The hybrid loop",
+"A classical optimiser sends angles; the quantum processor returns averages from shots; the loss closes the loop."
+],
+"1.8": [
+"Errors compound with every gate",
+"The chance that a circuit runs without any error, for three gate error rates."
+],
+"2.1": [
+"A simulator applies gates to an array",
+"Three qubits: H then two CNOTs build the GHZ state. The simulator stores 8 amplitudes and updates them gate by gate."
+],
+"2.2": [
+"More encodings, more frequencies",
+"The best fit to a target containing sin 3x with one, two and three encoding repetitions."
+],
+"2.3": [
+"Encode, rotate, entangle, read",
+"One layer of the classifier: data enter as RX rotations, trainable RY gates surround a CNOT, and ⟨Z₀Z₁⟩ gives the class."
+],
+"2.4": [
+"Finite differences amplify shot noise",
+"Error of two gradient estimates with 200 shots: finite differences are noisy for small steps and biased for large ones."
+],
+"2.5": [
+"Kernel values vanish as qubits grow",
+"The typical overlap between two encoded random points halves with every qubit; a smaller encoding scale slows the collapse."
+],
+"2.6": [
+"VQE rolls downhill on the energy curve",
+"Energy of the two-qubit hydrogen model against the circuit angle; the minimum lies 20 mHa below Hartree–Fock."
+],
+"2.7": [
+"QAOA shifts probability to good cuts",
+"Distribution of cut sizes on a 4-node ring: random guessing against one tuned QAOA layer."
+],
+"2.8": [
+"Gradients vanish for deep global circuits",
+"Variance of a gradient for random circuits: exponential decay with a global loss, none for a shallow local one."
+],
+"3.1": [
+"The window between two walls",
+"Error-free probability against depth for 100 qubits. Below about 50 qubits a laptop simulates the circuit; too deep and noise wins."
+],
+"3.2": [
+"A classical surrogate copies the quantum model",
+"A trained quantum model with four frequencies, and classical fits with two and four frequencies."
+],
+"3.3": [
+"Penalties make the cheapest answer valid",
+"Cost and rule violations of the lowest-energy bit string for three penalty weights in the bus-charging problem."
+],
+"3.4": [
+"Forecasting a daily traffic pattern",
+"The measured flow and a one-step forecast; the honest question is how it compares with a linear model."
+],
+"3.5": [
+"Qubits grow linearly, classical cost exponentially",
+"For M active orbitals: qubits needed (scaled) against the size of the exact classical problem."
+],
+"3.6": [
+"A Born machine learns a distribution",
+"Target probabilities of eight scenarios and the trained three-qubit Born machine."
+],
+"3.7": [
+"Below threshold, bigger codes win",
+"Logical error against code distance: it falls exponentially when the physical error is below threshold and rises above it."
+],
+"3.8": [
+"The study pipeline",
+"Question, budget, staged experiments with baselines, and an honest report."
+]
+}

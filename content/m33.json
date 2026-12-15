@@ -1,0 +1,325 @@
+{
+ "id": "3.3",
+ "go": 3,
+ "slug": "optimisation-for-transport-and-energy",
+ "title": "Quantum optimisation for transport and energy",
+ "minutes": 55,
+ "tag": "Research brief",
+ "systems": [
+  "apply",
+  "circuit",
+  "noise"
+ ],
+ "summary": "Routing, charging schedules, signal timing and grid dispatch can be written as QUBO problems and sent to annealers or QAOA. This brief shows the formulation, its qubit cost, and what the evidence says.",
+ "outcomes": [
+  "formulate an assignment problem as a QUBO with penalties",
+  "count binary variables for routing and scheduling problems",
+  "choose penalty weights and explain why they matter",
+  "assess quantum optimisation claims against classical solvers"
+ ],
+ "narration_en": "Transport and energy systems are full of hard optimisation: which bus charges where, which route each vehicle takes, how to time signals, which generators to run. Quantum optimisation methods need the problem in one standard form, a quadratic function of binary variables, called a Q U B O. Rules such as each bus gets exactly one charger become penalty terms added to the cost. This brings two practical issues. First, size: assigning N items to N slots needs N squared binary variables, and a routing problem with N stops needs about N squared as well, so qubit counts grow quickly. Second, penalties: too weak and the cheapest answer breaks the rules, too strong and the real cost differences become tiny compared with the penalties, which hurts noisy devices. Pilot studies exist for traffic flow, fleet routing and charging. None has shown an advantage over modern classical solvers, which handle such problems at far larger scale. The research value today lies in formulations and hybrid decomposition.",
+ "narration_ar": "تزخر أنظمة النقل والطاقة بمسائل تحسين صعبة: أي حافلة تُشحن وأين، وأي مسار تسلكه كل مركبة، وكيف تُوقَّت الإشارات، وأي المولدات تعمل. وتحتاج طرائق التحسين الكمومي إلى المسألة في صيغة قياسية واحدة: دالة تربيعية لمتغيرات ثنائية تسمى QUBO. والقواعد مثل لكل حافلة شاحن واحد تماماً تصبح حدود عقوبة تضاف إلى الكلفة. ومن ذلك مسألتان عمليتان: الأولى الحجم، فإسناد N عنصراً إلى N موضعاً يحتاج إلى N تربيع متغيراً ثنائياً، ومسألة توجيه فيها N محطة تحتاج إلى نحو ذلك أيضاً، فتتزايد أعداد الكيوبتات سريعاً. والثانية العقوبات: إن ضعفت خالف أرخص جواب القواعد، وإن اشتدت صغرت فروق الكلفة الحقيقية أمامها فتضررت الأجهزة المشوّشة. وهناك دراسات تجريبية لتدفق المرور وتوجيه الأساطيل والشحن، ولم يُظهر أي منها أفضلية على الحلّالات التقليدية الحديثة التي تعالج مسائل أكبر بكثير. وقيمة البحث اليوم في الصياغات والتفكيك الهجين.",
+ "diagram": {
+  "title": "From a transport problem to qubits",
+  "caption": "Binary variables, a cost, penalties for rules, then a quantum or classical solver.",
+  "nodes": [
+   {
+    "id": "prob",
+    "label": "Transport problem",
+    "sub": "assign, route, schedule",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Example: 3 electric buses, 3 chargers, a cost for each pairing; each bus and each charger used exactly once."
+   },
+   {
+    "id": "pen",
+    "label": "Penalties",
+    "sub": "A × (rule violations)²",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Constraints become squared penalty terms. The weight A must exceed the largest saving obtainable by breaking a rule."
+   },
+   {
+    "id": "qubo",
+    "label": "QUBO",
+    "sub": "min xᵀQx, x ∈ {0,1}",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "One binary variable per (bus, charger) pair. Equivalent to an Ising model: one qubit per variable."
+   },
+   {
+    "id": "solve",
+    "label": "Quantum solvers",
+    "sub": "annealing, QAOA",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Quantum annealers handle thousands of variables with limited connectivity; gate-based QAOA handles tens to about a hundred with noise."
+   },
+   {
+    "id": "base",
+    "label": "Classical solvers",
+    "sub": "MILP, heuristics",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Branch-and-cut solvers and metaheuristics solve industrial routing and scheduling with millions of variables."
+   },
+   {
+    "id": "size",
+    "label": "Qubit count",
+    "sub": "N² and embedding overhead",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Assignment: N². TSP with N cities: N². Sparse hardware connectivity multiplies the physical qubits needed."
+   }
+  ],
+  "edges": [
+   {
+    "from": "prob",
+    "to": "qubo",
+    "label": "encode"
+   },
+   {
+    "from": "pen",
+    "to": "qubo",
+    "label": "adds rules"
+   },
+   {
+    "from": "qubo",
+    "to": "solve",
+    "label": "send"
+   },
+   {
+    "from": "qubo",
+    "to": "size",
+    "label": "costs"
+   },
+   {
+    "from": "base",
+    "to": "solve",
+    "label": "compare"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "prob"
+    ],
+    "text": "Start from a real decision: who charges where."
+   },
+   {
+    "focus": [
+     "prob",
+     "qubo"
+    ],
+    "text": "One binary variable per yes/no choice.",
+    "edges": [
+     [
+      "prob",
+      "qubo"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "pen",
+     "qubo"
+    ],
+    "text": "Rules enter as penalties with weight A.",
+    "edges": [
+     [
+      "pen",
+      "qubo"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "qubo",
+     "size"
+    ],
+    "text": "Count the variables: N² grows fast.",
+    "edges": [
+     [
+      "qubo",
+      "size"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "qubo",
+     "solve"
+    ],
+    "text": "Send to an annealer or QAOA.",
+    "edges": [
+     [
+      "qubo",
+      "solve"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "base",
+     "solve"
+    ],
+    "text": "Always compare with a classical solver.",
+    "edges": [
+     [
+      "base",
+      "solve"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The problem",
+   "html": "<p>Decision problems in transport and energy are combinatorial: vehicle routing, electric-bus charging schedules, signal offsets, unit commitment, charging-station siting. Exact classical methods scale poorly in the worst case, yet in practice modern solvers and heuristics handle very large instances. A quantum method must beat those, not brute force.</p>"
+  },
+  {
+   "heading": "Formulation as a QUBO",
+   "html": "<p>Let x<sub>ij</sub> = 1 if bus i uses charger j, with cost c<sub>ij</sub>:</p><div class=\"eq\">E(x) = Σ c<sub>ij</sub> x<sub>ij</sub> + A Σ<sub>i</sub> (Σ<sub>j</sub> x<sub>ij</sub> − 1)² + A Σ<sub>j</sub> (Σ<sub>i</sub> x<sub>ij</sub> − 1)²</div><p>Three buses and three chargers give 9 variables and 512 candidate strings. In the explorer the rules are respected only when A is at least about 4; below that the lowest-energy string leaves a bus uncharged to save cost.</p>"
+  },
+  {
+   "heading": "Size and precision",
+   "html": "<p>A 50-stop routing problem needs about 2,500 logical variables before hardware embedding. Large penalties stretch the energy scale: if costs differ by 1 and penalties are 100, the device must resolve 1% differences, which analogue annealers and noisy gates struggle to do. Inequality constraints (battery capacity, time windows) need extra slack variables.</p>"
+  },
+  {
+   "heading": "Evidence and open questions",
+   "html": "<p>Demonstrations include taxi-flow optimisation on an annealer (Neukart et al., 2017) and many small routing and charging pilots. Reviews (Abbas et al., 2024) conclude there is no demonstrated advantage yet and that benchmarks must use strong classical solvers and realistic instances. Open: problem classes with exploitable structure; hybrid decomposition where a quantum routine solves a hard core subproblem; constraint-preserving mixers that remove penalties altogether.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>Find the smallest penalty weight that makes the lowest-energy answer valid. What happens to the 'cost' reading just below it?</p>"
+  },
+  {
+   "after": 3,
+   "kind": "gcam",
+   "title": "Link to your other courses",
+   "html": "<p>The EV-charging and GCAM courses use linear and mixed-integer programmes. Those formulations are the classical baselines a QUBO study must report against.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "qubo",
+  "intro": "Assign three buses to three chargers and set the penalty weight.",
+  "predict": "If the penalty weight is zero, what will the lowest-cost 'answer' be?"
+ },
+ "code": [
+  {
+   "title": "A charging assignment as a QUBO, solved by brute force",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np, itertools\nC = np.array([[4, 2, 8], [4, 3, 7], [3, 1, 6]])            # cost of bus i on charger j (illustrative)\ndef energy(x, A):\n    X = np.array(x).reshape(3, 3)\n    viol = ((X.sum(1) - 1)**2).sum() + ((X.sum(0) - 1)**2).sum()\n    return (C * X).sum() + A * viol, (C * X).sum(), viol\nfor A in [0, 2, 3.5, 4, 8]:\n    best = min(itertools.product([0, 1], repeat=9), key=lambda x: energy(x, A)[0])\n    e, cost, viol = energy(best, A)\n    print(f'A = {A:3}: best string {np.array(best).reshape(3, 3).tolist()} cost {cost}, violations {viol} -> {\"valid\" if viol == 0 else \"INVALID\"}')\nprint('variables for N buses and N chargers:', {N: N*N for N in [3, 10, 50]})",
+   "explain": "All 512 strings are checked. A real study would pass the same matrix to QAOA, an annealer and a MILP solver.",
+   "expected": "A =   0: best string [[0, 0, 0], [0, 0, 0], [0, 0, 0]] cost 0, violations 6 -> INVALID\nA =   2: best string [[0, 0, 0], [0, 0, 0], [0, 1, 0]] cost 1, violations 4 -> INVALID\nA = 3.5: best string [[0, 0, 0], [1, 0, 0], [0, 1, 0]] cost 5, violations 2 -> INVALID\nA =   4: best string [[0, 1, 0], [0, 0, 1], [1, 0, 0]] cost 12, violations 0 -> valid\nA =   8: best string [[0, 1, 0], [0, 0, 1], [1, 0, 0]] cost 12, violations 0 -> valid\nvariables for N buses and N chargers: {3: 9, 10: 100, 50: 2500}"
+  },
+  {
+   "title": "QUBO matrix builder and QAOA run for the charging problem",
+   "lang": "python",
+   "file": "labs/go3/m33_qubo_qaoa.py",
+   "runnable": false,
+   "explain": "Builds Q, converts to Ising form and runs one- and two-layer QAOA on the course simulator.",
+   "expected": ""
+  }
+ ],
+ "takeaways": [
+  "Quantum optimisation needs the problem as a QUBO: binary variables, cost plus penalties.",
+  "Assignment and routing need about N² qubits before hardware overhead.",
+  "Penalty weights must be large enough for validity but not larger than needed.",
+  "No advantage over classical solvers has been demonstrated for transport problems."
+ ],
+ "quiz": [
+  {
+   "q": "Assigning 20 vehicles to 20 chargers as a QUBO needs…",
+   "options": [
+    "20 variables",
+    "40 variables",
+    "400 variables",
+    "8,000 variables"
+   ],
+   "answer": 2,
+   "explain": "N² = 400."
+  },
+  {
+   "q": "If the penalty weight is too small…",
+   "options": [
+    "The solver runs faster",
+    "The minimum-energy answer may violate constraints",
+    "The problem becomes convex",
+    "No qubits are needed"
+   ],
+   "answer": 1,
+   "explain": "Cheating becomes cheaper than obeying."
+  },
+  {
+   "q": "The appropriate baseline for a quantum routing study is…",
+   "options": [
+    "Brute-force enumeration",
+    "A modern classical solver or heuristic",
+    "Random search",
+    "None"
+   ],
+   "answer": 1,
+   "explain": "Compare with what practitioners use."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "QUBO",
+   "def": "Quadratic unconstrained binary optimisation: minimise a quadratic function of 0/1 variables."
+  },
+  {
+   "term": "Ising model",
+   "def": "An equivalent formulation with ±1 spins; the native form for annealers and QAOA."
+  },
+  {
+   "term": "Penalty method",
+   "def": "Enforcing constraints by adding a cost for violating them."
+  },
+  {
+   "term": "Quantum annealing",
+   "def": "An analogue quantum method that searches for low-energy states of an Ising model."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Lucas (2014): Ising formulations of many NP problems",
+   "url": "https://arxiv.org/abs/1302.5843",
+   "why": "The reference for writing problems as QUBO/Ising."
+  },
+  {
+   "title": "Neukart et al. (2017): Traffic flow optimization using a quantum annealer",
+   "url": "https://arxiv.org/abs/1708.01625",
+   "why": "The well-known Beijing taxi pilot."
+  },
+  {
+   "title": "Abbas et al. (2024): Challenges and opportunities in quantum optimization",
+   "url": "https://arxiv.org/abs/2312.02279",
+   "why": "State of evidence and benchmarking advice."
+  }
+ ]
+}

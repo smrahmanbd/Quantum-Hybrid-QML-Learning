@@ -1,0 +1,327 @@
+{
+ "id": "3.1",
+ "go": 3,
+ "slug": "state-of-the-field",
+ "title": "State of the field: where advantage could come from",
+ "minutes": 50,
+ "tag": "Research brief",
+ "systems": [
+  "apply",
+  "noise",
+  "quantum"
+ ],
+ "summary": "Useful quantum computation must be too large to simulate yet above the noise. This brief maps that window, the advantages that are proven, and the shift from NISQ heuristics to early error-corrected machines.",
+ "outcomes": [
+  "place a proposed circuit on the simulability–noise map",
+  "distinguish proven, plausible and unsupported advantage claims",
+  "summarise hardware status in physical and logical qubits",
+  "identify which QML directions survive current evidence"
+ ],
+ "narration_en": "Where does the field stand? A useful quantum computation has to pass between two walls. If the circuit is small or highly structured, a classical computer simulates it. If it is large and deep, noise destroys the answer. Hardware with around one hundred good qubits and gate errors near one in a thousand has opened a narrow window between the walls, and error mitigation widens it a little. Inside that window, experiments on physics simulation have produced results that are hard to reproduce classically. For machine learning on ordinary data, however, no advantage has been shown: careful benchmarks find that tuned classical models match or beat current quantum models. The proven advantages concern data with special structure or data that are quantum to begin with. Since 2024, error correction has moved from theory to demonstration, with logical qubits that improve as codes grow. The research question is shifting from what noisy devices can do to what the first few hundred logical qubits should do.",
+ "narration_ar": "أين يقف المجال اليوم؟ يجب أن يمر الحساب الكمومي المفيد بين جدارين: إن كانت الدارة صغيرة أو شديدة البنية حاكاها حاسوب تقليدي، وإن كانت كبيرة وعميقة أتلف الضجيج الجواب. وقد فتح عتاد فيه نحو مئة كيوبت جيد وأخطاء بوابات قرابة واحد في الألف نافذة ضيقة بين الجدارين، وتخفيف الأخطاء يوسّعها قليلاً. وداخل هذه النافذة أنتجت تجارب في محاكاة الفيزياء نتائج يصعب استنساخها تقليدياً. أما في تعلم الآلة على البيانات العادية فلم تثبت أي أفضلية: المقارنات الدقيقة تجد أن النماذج التقليدية المضبوطة تساوي النماذج الكمومية الحالية أو تتفوق عليها. والأفضليات المبرهنة تخص بيانات ذات بنية خاصة أو بيانات كمومية في أصلها. ومنذ عام 2024 انتقل تصحيح الأخطاء من النظرية إلى العرض العملي، بكيوبتات منطقية تتحسن كلما كبر الترميز. وسؤال البحث يتحول من ما تستطيعه الأجهزة المشوّشة إلى ما ينبغي أن تفعله أولى مئات الكيوبتات المنطقية.",
+ "diagram": {
+  "title": "The window between two walls",
+  "caption": "Too small is simulable; too deep is noise; mitigation and correction move the walls.",
+  "nodes": [
+   {
+    "id": "sim",
+    "label": "Classical simulation",
+    "sub": "≤ ~50 qubits, or structure",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Statevector up to about 50 qubits; tensor networks, Clifford and Pauli-propagation methods go far beyond for structured or noisy circuits."
+   },
+   {
+    "id": "noise",
+    "label": "Noise wall",
+    "sub": "≈ 1/p two-qubit gates",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "With error p per gate, signal decays as e^{−pG}. p ≈ 0.1% allows a few thousand gates with mitigation."
+   },
+   {
+    "id": "win",
+    "label": "The useful window",
+    "sub": "large, shallow, structured enough",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Circuits beyond exact simulation yet above the noise floor. Where 'utility-scale' experiments live."
+   },
+   {
+    "id": "proof",
+    "label": "Proven advantages",
+    "sub": "structure or quantum data",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Factoring, quantum simulation, constructed learning tasks, learning from quantum experiments, sampling."
+   },
+   {
+    "id": "bench",
+    "label": "Empirical record",
+    "sub": "classical baselines hold",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Large benchmark studies: no systematic advantage of current QML models on classical data."
+   },
+   {
+    "id": "ft",
+    "label": "Error correction",
+    "sub": "logical qubits arriving",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Below-threshold operation shown in 2024; tens of logical qubits demonstrated since. Removes the noise wall at a qubit cost."
+   }
+  ],
+  "edges": [
+   {
+    "from": "sim",
+    "to": "win",
+    "label": "lower wall"
+   },
+   {
+    "from": "noise",
+    "to": "win",
+    "label": "upper wall"
+   },
+   {
+    "from": "ft",
+    "to": "noise",
+    "label": "removes"
+   },
+   {
+    "from": "proof",
+    "to": "win",
+    "label": "targets"
+   },
+   {
+    "from": "bench",
+    "to": "win",
+    "label": "tempers"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "sim",
+     "win"
+    ],
+    "text": "Too small or too structured: a classical computer does it.",
+    "edges": [
+     [
+      "sim",
+      "win"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "noise",
+     "win"
+    ],
+    "text": "Too deep: noise wins.",
+    "edges": [
+     [
+      "noise",
+      "win"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "win"
+    ],
+    "text": "Between them is the window where quantum hardware can matter."
+   },
+   {
+    "focus": [
+     "proof",
+     "win"
+    ],
+    "text": "Proven advantages point to structured or quantum data.",
+    "edges": [
+     [
+      "proof",
+      "win"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "bench",
+     "win"
+    ],
+    "text": "Benchmarks on ordinary data favour classical models so far.",
+    "edges": [
+     [
+      "bench",
+      "win"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "ft",
+     "noise"
+    ],
+    "text": "Error correction pushes the noise wall away.",
+    "edges": [
+     [
+      "ft",
+      "noise"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "The problem",
+   "html": "<p>Claims about quantum machine learning range from 'revolution' to 'hype'. A researcher needs a map. Two axes are enough: <b>can it be simulated classically?</b> and <b>does it survive noise?</b> A third question follows: <b>is there a reason, beyond hope, for an advantage on this task?</b></p>"
+  },
+  {
+   "heading": "What is established",
+   "html": "<ul><li><b>Exponential speed-ups</b> for factoring, for simulating quantum systems, and for learning tasks built on such structure (Liu et al., 2021).</li><li><b>Advantage in learning from quantum data</b>: experiments with quantum memory need exponentially fewer runs (Huang et al., 2022).</li><li><b>Sampling</b>: random-circuit and boson sampling beyond brute-force simulation; generative advantage results build on this.</li><li><b>Error correction below threshold</b> (Google, 2024) and growing logical-qubit demonstrations.</li></ul>"
+  },
+  {
+   "heading": "What is not established",
+   "html": "<ul><li>Any advantage of variational classifiers, quantum kernels or hybrid networks on ordinary tabular, image or time-series data. Bowles, Ahmed and Schuld (2024) tested 12 models on 160 datasets: tuned classical models were generally better.</li><li>That trainable variational circuits are hard to simulate (module 2.8).</li><li>That quadratic speed-ups (Grover-type search, some optimisation) survive error-correction overhead (Babbush et al., 2021).</li></ul>"
+  },
+  {
+   "heading": "Open questions",
+   "html": "<p>Which problems have structure a quantum model can exploit and a classical one cannot? What should the first 100 to 1,000 logical qubits be used for in learning? Can models be trained classically and deployed for quantum sampling? How do we benchmark fairly at sizes that cannot be simulated? Each later module of Go 3 takes one application area and asks these questions of it.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 0,
+   "kind": "try",
+   "title": "Stress-test it",
+   "html": "<p>Place three proposals on the map: 12 qubits × 10 layers; 100 qubits × 30 layers at 0.1% error; 150 qubits × 150 layers at 0.3% error.</p>"
+  },
+  {
+   "after": 2,
+   "kind": "research",
+   "title": "Reading rule",
+   "html": "<p>For every paper: size, hardware or simulator, baseline and its tuning, and scaling argument. If any is missing, the claim is not yet evidence.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "frontier",
+  "intro": "Set a circuit's size and the hardware error rate; see whether it is simulable, noise-dominated or in the useful window.",
+  "predict": "At 0.3% gate error, can a 100-qubit circuit with 100 layers give a meaningful answer?"
+ },
+ "code": [
+  {
+   "title": "Map a proposal: simulable, noisy or in the window?",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\ndef place(n, depth, p):\n    gates = n * depth / 2\n    fid = (1 - p) ** gates\n    where = 'noise-dominated' if fid < 0.01 else ('exactly simulable' if n <= 50 else 'in the window')\n    return gates, fid, where\nfor n, d, p in [(12, 10, 0.003), (100, 30, 0.001), (150, 150, 0.003), (127, 60, 0.001)]:\n    g, f, w = place(n, d, p)\n    print(f'{n:3d} qubits x {d:3d} layers at {100*p:.1f}% error: {g:6.0f} gates, error-free runs {f:9.2e}, mitigation overhead x{1/f**2:9.2e} -> {w}')",
+   "explain": "A back-of-envelope screen. Real boundaries depend on circuit structure and on better classical simulators.",
+   "expected": "12 qubits x  10 layers at 0.3% error:     60 gates, error-free runs  8.35e-01, mitigation overhead x 1.43e+00 -> exactly simulable\n100 qubits x  30 layers at 0.1% error:   1500 gates, error-free runs  2.23e-01, mitigation overhead x 2.01e+01 -> in the window\n150 qubits x 150 layers at 0.3% error:  11250 gates, error-free runs  2.09e-15, mitigation overhead x 2.29e+29 -> noise-dominated\n127 qubits x  60 layers at 0.1% error:   3810 gates, error-free runs  2.21e-02, mitigation overhead x 2.05e+03 -> in the window"
+  }
+ ],
+ "takeaways": [
+  "Useful circuits sit between classical simulability and the noise wall.",
+  "Proven advantages involve special structure or quantum data.",
+  "On ordinary data, tuned classical baselines match or beat current QML.",
+  "Error correction is now demonstrated; the question is what to run on early logical qubits."
+ ],
+ "quiz": [
+  {
+   "q": "A 20-qubit, 5-layer circuit trained on a simulator is…",
+   "options": [
+    "Evidence of advantage",
+    "Exactly simulable, so not evidence of advantage",
+    "Beyond classical reach",
+    "Noise-limited"
+   ],
+   "answer": 1,
+   "explain": "Twenty qubits fit in a few megabytes."
+  },
+  {
+   "q": "Proven exponential learning advantages concern…",
+   "options": [
+    "Any tabular dataset",
+    "Images",
+    "Specially structured or quantum data",
+    "Time series"
+   ],
+   "answer": 2,
+   "explain": "Structure or quantum origin."
+  },
+  {
+   "q": "Below-threshold error correction means…",
+   "options": [
+    "Errors rise with code size",
+    "Logical errors fall as the code grows",
+    "No physical errors",
+    "Fewer qubits are needed"
+   ],
+   "answer": 1,
+   "explain": "Larger codes suppress errors."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Quantum advantage",
+   "def": "Solving a well-defined task better, faster or cheaper than any known classical method."
+  },
+  {
+   "term": "Quantum utility",
+   "def": "Producing reliable results at a scale beyond brute-force classical simulation, without a proof of advantage."
+  },
+  {
+   "term": "Dequantization",
+   "def": "Finding a classical algorithm that matches a proposed quantum algorithm's performance."
+  },
+  {
+   "term": "Logical qubit",
+   "def": "An error-corrected qubit encoded in many physical qubits."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Bowles, Ahmed and Schuld (2024): Better than classical? The subtle art of benchmarking quantum machine learning models",
+   "url": "https://arxiv.org/abs/2403.07059",
+   "why": "The benchmark every QML proposal should read."
+  },
+  {
+   "title": "Cerezo et al. (2023): Does provable absence of barren plateaus imply classical simulability?",
+   "url": "https://arxiv.org/abs/2312.09121",
+   "why": "Why variational QML needs a rethink."
+  },
+  {
+   "title": "Schuld and Killoran (2022): Is quantum advantage the right goal for quantum machine learning?",
+   "url": "https://arxiv.org/abs/2203.01340",
+   "why": "A perspective on what to aim for."
+  },
+  {
+   "title": "Huang et al. (2022): Quantum advantage in learning from experiments",
+   "url": "https://arxiv.org/abs/2112.00778",
+   "why": "Advantage with quantum data, shown on hardware."
+  },
+  {
+   "title": "Kim et al. (2023): Evidence for the utility of quantum computing before fault tolerance",
+   "url": "https://doi.org/10.1038/s41586-023-06096-3",
+   "why": "The 127-qubit 'utility' experiment and the classical responses it triggered."
+  }
+ ]
+}

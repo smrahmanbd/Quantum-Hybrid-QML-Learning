@@ -1,0 +1,293 @@
+{
+ "id": "1.5",
+ "go": 1,
+ "slug": "entanglement",
+ "title": "Entanglement: more than the sum of its qubits",
+ "minutes": 35,
+ "tag": "Foundations",
+ "systems": [
+  "quantum",
+  "circuit"
+ ],
+ "summary": "Entangled qubits share one joint state. Their measurement results are correlated more strongly than any pre-agreed plan allows, which the CHSH test makes measurable.",
+ "outcomes": [
+  "build a Bell state with H and CNOT",
+  "explain why an entangled state has no one-qubit description",
+  "interpret the CHSH score and its classical limit of 2",
+  "say why entanglement is needed for quantum advantage but not sufficient"
+ ],
+ "narration_en": "Take two qubits. Apply a Hadamard gate to the first, then a CNOT gate from the first to the second. The result is called a Bell state: an equal superposition of zero-zero and one-one. Measure either qubit and you get a random bit, but the two bits always agree. Agreement alone is not strange: two people who share a coin toss also agree. The strangeness appears when each side can choose between two different measurements. A test called CHSH adds up the correlations for the four combinations of choices. Any plan agreed in advance scores at most two. The Bell state scores about two point eight. Entanglement is this extra correlation. It is the reason the state of many qubits cannot be stored one qubit at a time, and it is a necessary ingredient for any quantum advantage. But entanglement alone is not enough: some highly entangled circuits are still easy to simulate.",
+ "narration_ar": "خذ كيوبتين. طبّق بوابة هادامارد على الأول، ثم بوابة CNOT من الأول إلى الثاني. الناتج يسمى حالة بيل: تراكب متساوٍ من صفر صفر وواحد واحد. إذا قست أيّاً منهما حصلت على بتّ عشوائي، لكن البتّين يتطابقان دائماً. والتطابق وحده ليس غريباً، فشخصان يتقاسمان رمية عملة يتطابقان أيضاً. تظهر الغرابة حين يستطيع كل طرف أن يختار بين قياسين مختلفين. اختبار يسمى CHSH يجمع الارتباطات للتوليفات الأربع. أي خطة متفق عليها مسبقاً لا تتجاوز اثنين، أما حالة بيل فتبلغ نحو اثنين وثمانية أعشار. والتشابك هو هذا الارتباط الزائد. وهو سبب تعذّر تخزين حالة كيوبتات كثيرة كيوبتاً كيوبتاً، وهو مكوّن لازم لأي أفضلية كمومية، لكنه وحده لا يكفي، فبعض الدارات شديدة التشابك تسهل محاكاتها.",
+ "diagram": {
+  "title": "Making and testing a Bell pair",
+  "caption": "H and CNOT entangle two qubits; choosing measurement angles and adding correlations gives the CHSH score.",
+  "nodes": [
+   {
+    "id": "h",
+    "label": "H on qubit 0",
+    "sub": "superposition",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Puts qubit 0 in (|0⟩ + |1⟩)/√2."
+   },
+   {
+    "id": "cx",
+    "label": "CNOT 0 → 1",
+    "sub": "copy the branch label",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Flips qubit 1 only in the branch where qubit 0 is 1. The branches become |00⟩ and |11⟩."
+   },
+   {
+    "id": "bell",
+    "label": "Bell state",
+    "sub": "(|00⟩ + |11⟩)/√2",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "A joint state. Neither qubit has a state of its own: each alone looks like a fair coin."
+   },
+   {
+    "id": "ab",
+    "label": "Alice and Bob",
+    "sub": "each picks an angle",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Each measures one qubit along one of two directions and records ±1."
+   },
+   {
+    "id": "chsh",
+    "label": "CHSH score S",
+    "sub": "sum of four correlations",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "S = E(a,b) + E(a,b′) + E(a′,b) − E(a′,b′). Pre-agreed answers give |S| ≤ 2."
+   },
+   {
+    "id": "lim",
+    "label": "Classical limit",
+    "sub": "S ≤ 2",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Any local hidden-variable model obeys this bound. Entangled qubits reach 2√2 ≈ 2.83."
+   }
+  ],
+  "edges": [
+   {
+    "from": "h",
+    "to": "bell",
+    "label": "then"
+   },
+   {
+    "from": "cx",
+    "to": "bell",
+    "label": "entangles"
+   },
+   {
+    "from": "bell",
+    "to": "ab",
+    "label": "share"
+   },
+   {
+    "from": "ab",
+    "to": "chsh",
+    "label": "correlate"
+   },
+   {
+    "from": "lim",
+    "to": "chsh",
+    "label": "bound"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "h",
+     "cx",
+     "bell"
+    ],
+    "text": "H then CNOT makes the Bell state.",
+    "edges": [
+     [
+      "h",
+      "bell"
+     ],
+     [
+      "cx",
+      "bell"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "bell"
+    ],
+    "text": "Each qubit alone is a fair coin; together they always agree."
+   },
+   {
+    "focus": [
+     "bell",
+     "ab"
+    ],
+    "text": "Alice and Bob each choose one of two measurement angles.",
+    "edges": [
+     [
+      "bell",
+      "ab"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "ab",
+     "chsh"
+    ],
+    "text": "They add up correlations into the CHSH score.",
+    "edges": [
+     [
+      "ab",
+      "chsh"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "lim",
+     "chsh"
+    ],
+    "text": "Classical plans stop at 2; entanglement reaches 2.83.",
+    "edges": [
+     [
+      "lim",
+      "chsh"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Building a Bell state",
+   "html": "<p>Start in |00⟩. H on qubit 0 gives (|00⟩ + |01⟩)/√2 (reading |qubit 1, qubit 0⟩). CNOT with control 0 flips qubit 1 in the second branch:</p><div class=\"eq\">|Φ⁺⟩ = (|00⟩ + |11⟩)/√2</div><p>No pair of one-qubit states multiplies out to this. That is the definition of <b>entanglement</b>.</p>"
+  },
+  {
+   "heading": "The CHSH test",
+   "html": "<p>Alice measures at 0° or 90°, Bob at +b or −b. For the Bell state the correlation at angles a and b is cos(a − b), so</p><div class=\"eq\">S(b) = 2 cos b + 2 sin b, maximum 2√2 at b = 45°</div><p>Without entanglement the same recipe gives at most 2. Experiments confirm the quantum value; the 2022 Nobel Prize in Physics honoured them.</p>"
+  },
+  {
+   "heading": "Why it matters for computing",
+   "html": "<p>Without entanglement, n qubits need only 2n numbers and are trivial to simulate. Entanglement is what makes the 2ⁿ description necessary. But it is <b>not sufficient</b> for advantage: circuits made only of H, CNOT and phase-90° gates (Clifford circuits) create lots of entanglement and are still simulated efficiently.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Find the angle that gives the highest score. Then switch entanglement off and try to exceed 2.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "bell",
+  "intro": "Play the CHSH game with and without entanglement.",
+  "predict": "Without entanglement, what is the best score you can reach?"
+ },
+ "code": [
+  {
+   "title": "A Bell state and its correlations",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\ndef gate(state, U, q, n):            # apply a 2x2 gate U to qubit q of an n-qubit state\n    psi = np.moveaxis(state.reshape([2]*n), n-1-q, 0)\n    psi = np.tensordot(U, psi, axes=1)\n    return np.moveaxis(psi, 0, n-1-q).reshape(-1)\ndef cnot(state, c, t, n):\n    psi = state.reshape([2]*n).copy(); idx = [slice(None)]*n; idx[n-1-c] = 1\n    psi[tuple(idx)] = np.flip(psi[tuple(idx)], axis=(n-1-t) - (1 if t < c else 0))\n    return psi.reshape(-1)\nH = np.array([[1, 1], [1, -1]]) / np.sqrt(2)\nRY = lambda t: np.array([[np.cos(t/2), -np.sin(t/2)], [np.sin(t/2), np.cos(t/2)]])\npsi = np.zeros(4); psi[0] = 1\npsi = cnot(gate(psi, H, 0, 2), 0, 1, 2)\nprint('amplitudes |00>,|01>,|10>,|11>:', np.round(psi, 3))\ndef E(a, b):                              # correlation for measurement angles a, b (degrees)\n    s = gate(gate(psi, RY(-np.radians(a)), 0, 2), RY(-np.radians(b)), 1, 2)\n    return float(np.dot(np.abs(s)**2, [1, -1, -1, 1]))\nS = E(0, 45) + E(0, -45) + E(90, 45) - E(90, -45)\nprint('CHSH score S =', round(S, 3), ' (classical limit 2)')",
+   "explain": "A 12-line simulator builds the Bell state and reaches 2√2.",
+   "expected": "amplitudes |00>,|01>,|10>,|11>: [0.707 0.    0.    0.707]\nCHSH score S = 2.828  (classical limit 2)"
+  }
+ ],
+ "takeaways": [
+  "H followed by CNOT creates a Bell state.",
+  "An entangled state cannot be written qubit by qubit.",
+  "CHSH: classical limit 2, quantum maximum 2√2 ≈ 2.83.",
+  "Entanglement is necessary for advantage but not sufficient."
+ ],
+ "quiz": [
+  {
+   "q": "Which circuit makes a Bell state from |00⟩?",
+   "options": [
+    "X then X",
+    "H on qubit 0, then CNOT",
+    "CNOT only",
+    "H on both qubits"
+   ],
+   "answer": 1,
+   "explain": "H creates the superposition, CNOT links the qubits."
+  },
+  {
+   "q": "The classical limit of the CHSH score is…",
+   "options": [
+    "1",
+    "2",
+    "2.83",
+    "4"
+   ],
+   "answer": 1,
+   "explain": "Local pre-agreed strategies give |S| ≤ 2."
+  },
+  {
+   "q": "A circuit with lots of entanglement is…",
+   "options": [
+    "Always hard to simulate",
+    "Never useful",
+    "Not necessarily hard to simulate",
+    "Impossible to build"
+   ],
+   "answer": 2,
+   "explain": "Clifford circuits are entangling yet classically simulable."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Entanglement",
+   "def": "A joint state of several qubits that cannot be written as a product of single-qubit states."
+  },
+  {
+   "term": "Bell state",
+   "def": "A maximally entangled two-qubit state such as (|00⟩ + |11⟩)/√2."
+  },
+  {
+   "term": "CNOT",
+   "def": "A two-qubit gate that flips the target qubit when the control qubit is 1."
+  },
+  {
+   "term": "CHSH inequality",
+   "def": "A bound (S ≤ 2) obeyed by all local classical models and violated by entangled states."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Nobel Prize in Physics 2022: popular information",
+   "url": "https://www.nobelprize.org/prizes/physics/2022/popular-information/",
+   "why": "A readable account of entanglement experiments."
+  },
+  {
+   "title": "IBM Quantum Learning: Basics of quantum information",
+   "url": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information",
+   "why": "The lesson on entanglement in action covers CHSH."
+  }
+ ]
+}

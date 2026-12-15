@@ -1,0 +1,324 @@
+{
+ "id": "2.5",
+ "go": 2,
+ "slug": "quantum-kernels",
+ "title": "Quantum kernels and support vector machines",
+ "minutes": 50,
+ "tag": "Build",
+ "systems": [
+  "data",
+  "learn",
+  "noise"
+ ],
+ "summary": "A quantum kernel is the overlap between two encoded states. Feed the kernel matrix to a classical support vector machine and no circuit parameters need training. The catch: kernel values concentrate as qubits grow.",
+ "outcomes": [
+  "compute a fidelity kernel between two data points",
+  "train a kernel classifier on a quantum kernel matrix",
+  "explain exponential concentration and its shot cost",
+  "say when a quantum kernel could beat classical kernels"
+ ],
+ "narration_en": "There is a second way to use a quantum computer for learning, with no trainable circuit at all. Encode a data point into a quantum state. Encode a second point. Measure how much the two states overlap. That overlap, a number between zero and one, is a kernel: a measure of similarity. Compute it for every pair of training points and hand the resulting matrix to a classical support vector machine. Training is then a classical, convex problem with a guaranteed best answer. The quantum computer only estimates similarities. This is elegant, and there is a carefully constructed problem where it provably beats every classical method. But two cautions apply. First, the number of circuits grows with the square of the number of data points. Second, with many qubits almost every pair of points looks unrelated: the overlaps become exponentially small, and resolving them takes exponentially many shots. Designing kernels that avoid this is an active research area.",
+ "narration_ar": "هناك طريقة ثانية لاستعمال الحاسوب الكمومي في التعلم، بلا دارة قابلة للتدريب إطلاقاً. رمّز نقطة بيانات في حالة كمومية، ثم رمّز نقطة ثانية، وقِس مقدار تراكب الحالتين. هذا التراكب، وهو عدد بين الصفر والواحد، نواة: أي مقياس تشابه. احسبه لكل زوج من نقاط التدريب وسلّم المصفوفة الناتجة إلى آلة متجهات داعمة تقليدية. يصبح التدريب عندئذ مسألة تقليدية محدّبة لها حل أمثل مضمون، والحاسوب الكمومي يقدّر التشابهات فقط. هذا أنيق، وهناك مسألة مبنية بعناية يتفوق فيها برهانياً على كل طريقة تقليدية. لكن ثمة تحذيران: الأول أن عدد الدارات ينمو مع مربع عدد نقاط البيانات. والثاني أنه مع كثرة الكيوبتات يبدو كل زوج من النقاط غير مترابط تقريباً، فتصير قيم التراكب صغيرة أسّياً ويحتاج تمييزها إلى عدد أسّي من اللقطات. وتصميم نوى تتجنب ذلك مجال بحث نشط.",
+ "diagram": {
+  "title": "A quantum kernel machine",
+  "caption": "The quantum computer fills in a similarity matrix; a classical convex solver does the learning.",
+  "nodes": [
+   {
+    "id": "x",
+    "label": "Data points x, x′",
+    "sub": "pairs of inputs",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "Every pair of training points, and every test–training pair at prediction time."
+   },
+   {
+    "id": "conc",
+    "label": "Concentration",
+    "sub": "overlaps → 0",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "For expressive feature maps on many qubits, off-diagonal kernel values shrink exponentially; estimates drown in shot noise."
+   },
+   {
+    "id": "fm",
+    "label": "Feature map U(x)",
+    "sub": "encode, then un-encode",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Run U(x) then U†(x′) on |0…0⟩. The chance of reading all zeros is the kernel value."
+   },
+   {
+    "id": "k",
+    "label": "Kernel matrix K",
+    "sub": "k(x, x′) = |⟨φ(x)|φ(x′)⟩|²",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "A symmetric matrix of similarities, estimated entry by entry from shots."
+   },
+   {
+    "id": "svm",
+    "label": "Classical SVM",
+    "sub": "convex training",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "A support vector machine or kernel ridge regression uses K exactly as it would a classical kernel."
+   },
+   {
+    "id": "cost",
+    "label": "Cost",
+    "sub": "N² circuits",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "N training points need N(N−1)/2 kernel entries, each with enough shots."
+   }
+  ],
+  "edges": [
+   {
+    "from": "x",
+    "to": "fm",
+    "label": "encode pair"
+   },
+   {
+    "from": "fm",
+    "to": "k",
+    "label": "overlap"
+   },
+   {
+    "from": "k",
+    "to": "svm",
+    "label": "train"
+   },
+   {
+    "from": "conc",
+    "to": "k",
+    "label": "flattens"
+   },
+   {
+    "from": "k",
+    "to": "cost",
+    "label": "N² entries"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "x",
+     "fm"
+    ],
+    "text": "Encode two points; run one circuit forward and the other backward.",
+    "edges": [
+     [
+      "x",
+      "fm"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "fm",
+     "k"
+    ],
+    "text": "The all-zeros probability is their similarity.",
+    "edges": [
+     [
+      "fm",
+      "k"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "k",
+     "svm"
+    ],
+    "text": "A classical SVM trains on the matrix: convex, no barren plateaus.",
+    "edges": [
+     [
+      "k",
+      "svm"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "k",
+     "cost"
+    ],
+    "text": "But the matrix has N² entries.",
+    "edges": [
+     [
+      "k",
+      "cost"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "conc",
+     "k"
+    ],
+    "text": "And with many qubits the entries concentrate near zero.",
+    "edges": [
+     [
+      "conc",
+      "k"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Step 1: the fidelity kernel",
+   "html": "<p>Encode x with a circuit U(x): |φ(x)⟩ = U(x)|0⟩. The kernel is</p><div class=\"eq\">k(x, x′) = |⟨φ(x)|φ(x′)⟩|²</div><p>For angle encoding with one qubit per feature this is a product: k = Π<sub>i</sub> cos²((x<sub>i</sub> − x′<sub>i</sub>)/2). On hardware: apply U(x), then U†(x′), and record the fraction of all-zero outcomes.</p>"
+  },
+  {
+   "heading": "Step 2: classical training",
+   "html": "<p>Give K to a support vector machine (<code>sklearn.svm.SVC(kernel=\"precomputed\")</code>) or solve kernel ridge regression: α = (K + λI)⁻¹ y, prediction f(x) = Σ α<sub>i</sub> k(x, x<sub>i</sub>). Training is convex. Schuld (2021) showed that variational models are also kernel methods in disguise, so kernels are a useful lens on all of supervised QML.</p>"
+  },
+  {
+   "heading": "Step 3: exponential concentration",
+   "html": "<p>For random inputs the product kernel averages (½ + ½ sinc²(πs))ⁿ per pair for encoding scale s; at s = 1 that is exactly 2⁻ⁿ, halving with each qubit. At 20 qubits typical values are about 10⁻⁶; to tell 10⁻⁶ from 2 × 10⁻⁶ takes millions of shots per entry. Remedies: smaller encoding scale (bandwidth), projected or local kernels, problem-specific (covariant) kernels.</p>"
+  },
+  {
+   "heading": "Step 4: when could it win?",
+   "html": "<p>Liu, Arunachalam and Temme (2021) proved an exponential quantum advantage for a kernel on data built from the discrete-logarithm problem, assuming a fault-tolerant computer. Huang et al. (2021) showed how to test in advance whether a dataset could favour a quantum kernel (a 'geometric difference'). For ordinary datasets no advantage has been shown; the largest hardware demonstrations use problem-tailored kernels on up to about 150 qubits.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 2,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Raise the qubits to 16. How many shots are needed per kernel entry? Now reduce the encoding scale until the kernel is informative again.</p>"
+  },
+  {
+   "after": 3,
+   "kind": "research",
+   "title": "Research angle",
+   "html": "<p>Kernel bandwidth tuning restores trainability, but studies find the resulting kernels often become easy to match classically. Useful <i>and</i> hard-to-simulate kernels are the target.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "qkernel",
+  "intro": "See how the typical kernel value between random points changes with qubits and encoding scale.",
+  "predict": "Each added qubit multiplies the typical kernel value by about what factor?"
+ },
+ "code": [
+  {
+   "title": "A quantum kernel classifier with kernel ridge regression",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nrng = np.random.default_rng(4)\ndef kernel(A, B, scale=1.0):                      # fidelity kernel of the product angle-encoding map\n    d = A[:, None, :] - B[None, :, :]\n    return np.prod(np.cos(scale * d / 2)**2, axis=2)\nX = rng.uniform(-1.5, 1.5, (120, 2)); y = np.where((X**2).sum(1) < 1.1, 1.0, -1.0)\nXtr, ytr, Xte, yte = X[:60], y[:60], X[60:], y[60:]\nfor scale in [0.3, 1.0, 2.0]:\n    K = kernel(Xtr, Xtr, scale)\n    alpha = np.linalg.solve(K + 1e-3*np.eye(60), ytr)\n    pred = np.sign(kernel(Xte, Xtr, scale) @ alpha)\n    print(f'encoding scale {scale:3.1f}: test accuracy {np.mean(pred == yte):.2f}, mean off-diagonal K = {(K.sum()-60)/(60*59):.3f}')\nfor n in [2, 8, 16]:\n    Z = rng.uniform(0, 2*np.pi, (40, n)); K = kernel(Z, Z)\n    print(f'{n:2d} qubits: mean kernel between random points = {(K.sum()-40)/(40*39):.2e}')",
+   "explain": "The first part trains a kernel classifier (the kernel is computed exactly here); the second shows concentration as qubits grow.",
+   "expected": "encoding scale 0.3: test accuracy 1.00, mean off-diagonal K = 0.940\nencoding scale 1.0: test accuracy 1.00, mean off-diagonal K = 0.540\nencoding scale 2.0: test accuracy 0.95, mean off-diagonal K = 0.256\n 2 qubits: mean kernel between random points = 2.74e-01\n 8 qubits: mean kernel between random points = 4.20e-03\n16 qubits: mean kernel between random points = 1.25e-05"
+  },
+  {
+   "title": "Quantum kernel with PennyLane and scikit-learn",
+   "lang": "python",
+   "file": "labs/go2/m25_kernel_pennylane.py",
+   "runnable": false,
+   "explain": "Estimates the kernel with circuits and trains an SVC; needs PennyLane and scikit-learn.",
+   "expected": ""
+  }
+ ],
+ "takeaways": [
+  "A quantum kernel is the overlap of two encoded states.",
+  "Training is classical and convex; the quantum device fills in the kernel matrix.",
+  "Cost grows as N²; kernel values concentrate exponentially with qubits.",
+  "Advantage is proven for specially structured data, not shown for ordinary data."
+ ],
+ "quiz": [
+  {
+   "q": "A fidelity kernel value near 1 means the two points are…",
+   "options": [
+    "Very different",
+    "Encoded as nearly the same state",
+    "Entangled",
+    "Mislabelled"
+   ],
+   "answer": 1,
+   "explain": "High overlap = similar."
+  },
+  {
+   "q": "200 training points need about how many kernel entries?",
+   "options": [
+    "200",
+    "400",
+    "19,900",
+    "40,000,000"
+   ],
+   "answer": 2,
+   "explain": "200 × 199 / 2."
+  },
+  {
+   "q": "Exponential concentration means…",
+   "options": [
+    "Kernel values become nearly identical and tiny",
+    "Training becomes non-convex",
+    "Accuracy always rises",
+    "Fewer shots are needed"
+   ],
+   "answer": 0,
+   "explain": "Entries cluster near a fixed small value."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Kernel",
+   "def": "A function measuring similarity between two inputs; the basis of support vector machines."
+  },
+  {
+   "term": "Fidelity kernel",
+   "def": "The squared overlap of two data-encoding quantum states."
+  },
+  {
+   "term": "Exponential concentration",
+   "def": "The tendency of kernel values to cluster exponentially close to a fixed value as qubits increase."
+  },
+  {
+   "term": "Support vector machine",
+   "def": "A classical classifier that finds a maximum-margin boundary using a kernel."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Schuld (2021): Supervised quantum machine learning models are kernel methods",
+   "url": "https://arxiv.org/abs/2101.11020",
+   "why": "The unifying view."
+  },
+  {
+   "title": "Liu, Arunachalam and Temme (2021): A rigorous and robust quantum speed-up in supervised machine learning",
+   "url": "https://arxiv.org/abs/2010.02174",
+   "why": "The provable advantage on constructed data."
+  },
+  {
+   "title": "Thanasilp et al. (2024): Exponential concentration in quantum kernel methods",
+   "url": "https://arxiv.org/abs/2208.11060",
+   "why": "Why kernels flatten and what causes it."
+  },
+  {
+   "title": "Huang et al. (2021): Power of data in quantum machine learning",
+   "url": "https://arxiv.org/abs/2011.01938",
+   "why": "When data make classical models competitive; the geometric difference test."
+  }
+ ]
+}

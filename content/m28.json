@@ -1,0 +1,324 @@
+{
+ "id": "2.8",
+ "go": 2,
+ "slug": "trainability-barren-plateaus-and-mitigation",
+ "title": "Trainability: barren plateaus and error mitigation",
+ "minutes": 55,
+ "tag": "Build",
+ "systems": [
+  "noise",
+  "learn",
+  "circuit"
+ ],
+ "summary": "Deep random circuits have flat loss landscapes: gradients vanish exponentially with qubits. Structure avoids the plateau but often allows classical simulation. Error mitigation recovers accuracy at a shot cost.",
+ "outcomes": [
+  "measure gradient variance as a function of qubit number",
+  "name four causes of barren plateaus",
+  "apply zero-noise extrapolation to a noisy expectation value",
+  "explain the trainability versus simulability tension"
+ ],
+ "narration_en": "Here is the hardest lesson of variational quantum computing. Take a deep circuit with random angles and many qubits. Compute the gradient of the loss. It is almost exactly zero, and not because you are at a minimum. The landscape is flat nearly everywhere, a barren plateau. The typical size of the gradient shrinks exponentially with the number of qubits, so detecting the downhill direction needs exponentially many shots. Plateaus are caused by too much expressivity, by loss functions that measure all qubits at once, by too much entanglement, and by hardware noise. Remedies exist: shallow circuits, local measurements, symmetric or problem-inspired circuits, and clever starting points. But research since 2023 argues that the structures which provably avoid plateaus also make the circuit simulable on a classical computer. This tension is the central open question of the field. The module ends with error mitigation, which removes part of the bias that noise adds, in exchange for more shots.",
+ "narration_ar": "هذا أصعب درس في الحوسبة الكمومية التغايرية. خذ دارة عميقة بزوايا عشوائية وكيوبتات كثيرة واحسب مشتقة الخسارة. ستجدها تكاد تساوي صفراً، لا لأنك عند قيمة دنيا، بل لأن السطح مستوٍ في كل مكان تقريباً، ويسمى ذلك هضبة قاحلة. يتناقص الحجم المعتاد للمشتقة أسّياً مع عدد الكيوبتات، فيحتاج كشف اتجاه النزول إلى عدد أسّي من اللقطات. وتنشأ الهضاب من فرط التعبيرية، ومن دوال خسارة تقيس كل الكيوبتات معاً، ومن فرط التشابك، ومن ضجيج العتاد. وهناك علاجات: دارات قليلة العمق، وقياسات محلية، ودارات متناظرة أو مستوحاة من المسألة، ونقاط بدء ذكية. لكن أبحاثاً منذ عام 2023 ترى أن البنى التي تتجنب الهضاب برهانياً تجعل الدارة قابلة للمحاكاة على حاسوب تقليدي. هذا التوتر هو السؤال المفتوح المحوري في المجال. وتنتهي الوحدة بتخفيف الأخطاء الذي يزيل جزءاً من الانحياز الناتج عن الضجيج مقابل لقطات أكثر.",
+ "diagram": {
+  "title": "The trainability dilemma",
+  "caption": "The same structure that keeps gradients alive tends to make a circuit classically simulable.",
+  "nodes": [
+   {
+    "id": "exp",
+    "label": "Expressive deep circuit",
+    "sub": "random-looking states",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "A hardware-efficient ansatz with depth growing with n explores almost all of state space."
+   },
+   {
+    "id": "cause",
+    "label": "Other causes",
+    "sub": "global loss, entanglement, noise",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Global observables, highly entangled inputs and hardware noise each produce plateaus on their own."
+   },
+   {
+    "id": "bp",
+    "label": "Barren plateau",
+    "sub": "Var[gradient] ~ 2⁻ⁿ",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Gradients concentrate exponentially around zero. Shots needed to see a gradient grow like 2ⁿ."
+   },
+   {
+    "id": "fix",
+    "label": "Structure",
+    "sub": "shallow, local, symmetric",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Local losses with log-depth circuits, symmetry-preserving ansätze, good initialisation: polynomially small gradients instead."
+   },
+   {
+    "id": "sim",
+    "label": "Classical simulability",
+    "sub": "small relevant subspace",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Cerezo et al. (2023): provable absence of plateaus usually means the loss lives in a polynomially small subspace that classical methods can track."
+   },
+   {
+    "id": "mit",
+    "label": "Error mitigation",
+    "sub": "ZNE, readout correction",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Zero-noise extrapolation runs the circuit at amplified noise and extrapolates to zero. Fixes bias, not vanishing gradients."
+   }
+  ],
+  "edges": [
+   {
+    "from": "exp",
+    "to": "bp",
+    "label": "causes"
+   },
+   {
+    "from": "cause",
+    "to": "bp",
+    "label": "also"
+   },
+   {
+    "from": "fix",
+    "to": "bp",
+    "label": "avoids"
+   },
+   {
+    "from": "fix",
+    "to": "sim",
+    "label": "but implies"
+   },
+   {
+    "from": "mit",
+    "to": "bp",
+    "label": "does not cure"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "exp",
+     "bp"
+    ],
+    "text": "Deep, expressive circuits have exponentially vanishing gradients.",
+    "edges": [
+     [
+      "exp",
+      "bp"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "cause",
+     "bp"
+    ],
+    "text": "Global losses, entanglement and noise do the same.",
+    "edges": [
+     [
+      "cause",
+      "bp"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "fix",
+     "bp"
+    ],
+    "text": "Structure keeps gradients alive.",
+    "edges": [
+     [
+      "fix",
+      "bp"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "fix",
+     "sim"
+    ],
+    "text": "But that structure often allows classical simulation.",
+    "edges": [
+     [
+      "fix",
+      "sim"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "mit",
+     "bp"
+    ],
+    "text": "Error mitigation corrects bias; it does not restore gradients.",
+    "edges": [
+     [
+      "mit",
+      "bp"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Step 1: measure a plateau",
+   "html": "<p>Sample random parameters, compute ∂L/∂θ₁ by parameter shift, repeat, and take the variance. For a hardware-efficient ansatz with depth = n and a global observable Z⊗…⊗Z, the variance falls roughly as 2⁻ⁿ (McClean et al., 2018). In the explorer it drops by a factor of about 500 between 2 and 10 qubits.</p>"
+  },
+  {
+   "heading": "Step 2: causes and remedies",
+   "html": "<ul><li><b>Expressivity</b> → use shallow or problem-inspired circuits.</li><li><b>Global loss</b> → measure local observables (Cerezo et al., 2021).</li><li><b>Entanglement and noise</b> → limit depth; noise-induced plateaus cannot be trained away.</li><li><b>Initialisation</b> → start near identity or from a classically pre-trained point (warm start).</li></ul>"
+  },
+  {
+   "heading": "Step 3: the catch",
+   "html": "<p>If gradients do not vanish, the loss is effectively determined by a polynomially small set of quantities. In many such cases a classical algorithm (sometimes after an initial data-collection phase on the quantum device) can evaluate the loss. So a trainable-by-construction model must show why it is not also classically simulable. Promising directions: warm starts into regions where simulation is not known, and models that are trained classically but <i>sampled</i> on a quantum device.</p>"
+  },
+  {
+   "heading": "Step 4: zero-noise extrapolation",
+   "html": "<p>Run the circuit at noise levels 1×, 2×, 3× (by stretching or repeating gates), measure ⟨O⟩ each time, and extrapolate to 0×. If noise damps the signal as e<sup>−cλ</sup>, three points recover most of it. The variance of the extrapolated value is several times larger, so more shots are needed; the overhead grows exponentially with circuit size.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 0,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Compare the global and local losses at 10 qubits for the deep circuit. Then make the circuit shallow. Which combination keeps gradients alive?</p>"
+  },
+  {
+   "after": 2,
+   "kind": "research",
+   "title": "Research angle",
+   "html": "<p>A QML proposal now needs two arguments: why it is trainable, and why that same structure does not hand the problem to a classical simulator.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "plateau",
+  "intro": "Estimate the variance of a gradient for random circuits of growing size.",
+  "predict": "Going from 4 to 10 qubits with a deep circuit and a global loss, does the variance fall by about 2×, 20× or 200×?"
+ },
+ "code": [
+  {
+   "title": "Zero-noise extrapolation by hand",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nrng = np.random.default_rng(5)\nideal, c, shots = 0.80, 0.25, 4000          # true value; damping per unit of noise\ndef run(scale):                           # noisy expectation value at an amplified noise level\n    mean = ideal * np.exp(-c * scale)\n    ones = rng.binomial(shots, (1 - mean) / 2)\n    return 1 - 2 * ones / shots\nscales = np.array([1.0, 2.0, 3.0]); vals = np.array([run(s) for s in scales])\nlin = np.polyfit(scales, vals, 1)[1]                       # straight line to zero noise\nexpo = np.exp(np.polyfit(scales, np.log(vals), 1)[1])       # exponential fit\nprint('measured at 1x, 2x, 3x noise:', np.round(vals, 3))\nprint(f'unmitigated error      {abs(vals[0]-ideal):.3f}')\nprint(f'linear extrapolation   {lin:.3f}  (error {abs(lin-ideal):.3f})')\nprint(f'exponential fit        {expo:.3f}  (error {abs(expo-ideal):.3f})')",
+   "explain": "The raw value is biased low by noise; extrapolating to zero noise recovers most of the gap.",
+   "expected": "measured at 1x, 2x, 3x noise: [0.612 0.495 0.362]\nunmitigated error      0.188\nlinear extrapolation   0.740  (error 0.060)\nexponential fit        0.809  (error 0.009)"
+  },
+  {
+   "title": "Gradient variance versus qubits with the course simulator",
+   "lang": "python",
+   "file": "labs/go2/m28_plateau.py",
+   "runnable": false,
+   "explain": "Reproduces the explorer: random hardware-efficient circuits, global and local losses.",
+   "expected": ""
+  }
+ ],
+ "takeaways": [
+  "Deep random circuits have gradients that vanish exponentially with qubits.",
+  "Causes: expressivity, global losses, entanglement, noise.",
+  "Structure restores gradients but often allows classical simulation.",
+  "Error mitigation reduces bias at a shot cost; it does not cure plateaus."
+ ],
+ "quiz": [
+  {
+   "q": "On a barren plateau the gradient variance scales as…",
+   "options": [
+    "n",
+    "1/n",
+    "2⁻ⁿ (exponentially small)",
+    "constant"
+   ],
+   "answer": 2,
+   "explain": "Exponential decay in the number of qubits."
+  },
+  {
+   "q": "Which change helps avoid a plateau?",
+   "options": [
+    "A global observable",
+    "More random layers",
+    "A local observable with a shallow circuit",
+    "More noise"
+   ],
+   "answer": 2,
+   "explain": "Local losses and shallow depth keep gradients polynomial."
+  },
+  {
+   "q": "Zero-noise extrapolation requires…",
+   "options": [
+    "Extra qubits",
+    "Runs at deliberately increased noise",
+    "A fault-tolerant computer",
+    "No extra shots"
+   ],
+   "answer": 1,
+   "explain": "Measure at amplified noise, extrapolate to zero."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Barren plateau",
+   "def": "A loss landscape whose gradients are exponentially small in the number of qubits almost everywhere."
+  },
+  {
+   "term": "Hardware-efficient ansatz",
+   "def": "A circuit of native single-qubit rotations and entangling gates, chosen for hardware convenience rather than problem structure."
+  },
+  {
+   "term": "Zero-noise extrapolation",
+   "def": "An error-mitigation method that extrapolates measurements at amplified noise back to the zero-noise limit."
+  },
+  {
+   "term": "Warm start",
+   "def": "Initialising a variational circuit from a classically obtained good solution."
+  }
+ ],
+ "resources": [
+  {
+   "title": "McClean et al. (2018): Barren plateaus in quantum neural network training landscapes",
+   "url": "https://arxiv.org/abs/1803.11173",
+   "why": "The paper that identified the problem."
+  },
+  {
+   "title": "Larocca et al. (2025): Barren plateaus in variational quantum computing",
+   "url": "https://arxiv.org/abs/2405.00781",
+   "why": "The standard review of causes and remedies."
+  },
+  {
+   "title": "Cerezo et al. (2023): Does provable absence of barren plateaus imply classical simulability?",
+   "url": "https://arxiv.org/abs/2312.09121",
+   "why": "The trainability–simulability argument."
+  },
+  {
+   "title": "Temme, Bravyi and Gambetta (2017): Error mitigation for short-depth quantum circuits",
+   "url": "https://arxiv.org/abs/1612.02058",
+   "why": "Zero-noise extrapolation and probabilistic error cancellation."
+  }
+ ]
+}

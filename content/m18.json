@@ -1,0 +1,305 @@
+{
+ "id": "1.8",
+ "go": 1,
+ "slug": "noise-nisq-and-honest-expectations",
+ "title": "Noise, NISQ and honest expectations",
+ "minutes": 35,
+ "tag": "Limits",
+ "systems": [
+  "noise",
+  "apply"
+ ],
+ "summary": "Every gate fails with a small probability, so the chance of an error-free run falls exponentially with circuit size. This sets what today's machines can do and why error correction is the long-term route.",
+ "outcomes": [
+  "estimate the fidelity of a circuit from its gate count and error rate",
+  "explain decoherence, gate error and readout error",
+  "distinguish error mitigation from error correction",
+  "judge whether a proposed circuit is realistic on current hardware"
+ ],
+ "narration_en": "Qubits are fragile. A stray vibration or a tiny stray field changes their state, an effect called decoherence. Gates are not perfect either: on good machines today a two-qubit gate fails roughly once in several hundred to a thousand tries. That sounds small, but errors compound. If a circuit has one thousand such gates and each succeeds ninety-nine point nine percent of the time, the chance that all succeed is only about thirty-seven percent. With ten thousand gates it is essentially zero. So present-day circuits must be shallow. Two kinds of remedy exist. Error mitigation runs extra circuits and uses arithmetic to estimate what the noiseless answer would have been; it costs many more shots. Error correction encodes one reliable logical qubit into many physical qubits and repairs errors as they happen; it is the real solution and is now being demonstrated on small scales. Knowing these limits lets you read claims about quantum machine learning with a clear eye.",
+ "narration_ar": "الكيوبتات هشّة. اهتزاز عابر أو حقل ضئيل يغيّر حالتها، ويسمى ذلك فقدان الترابط. والبوابات ليست مثالية أيضاً: في أفضل الأجهزة اليوم تخفق البوابة الثنائية نحو مرة كل بضع مئات إلى ألف محاولة. يبدو ذلك قليلاً، لكن الأخطاء تتراكم. فإذا احتوت الدارة على ألف بوابة ونجحت كل واحدة بنسبة تسعة وتسعين وتسعة أعشار بالمئة، كان احتمال نجاحها جميعاً نحو سبعة وثلاثين بالمئة فقط، ومع عشرة آلاف بوابة يكاد يكون صفراً. لذلك يجب أن تكون دارات اليوم قصيرة. وهناك علاجان: تخفيف الأخطاء يشغّل دارات إضافية ويستعمل الحساب لتقدير الجواب الخالي من الضجيج، وكلفته لقطات كثيرة. وتصحيح الأخطاء يرمّز كيوبتاً منطقياً موثوقاً في كيوبتات فيزيائية كثيرة ويصلح الأخطاء فور حدوثها، وهو الحل الحقيقي ويُعرض اليوم على نطاق صغير. ومعرفة هذه الحدود تجعلك تقرأ الادعاءات بعين فاحصة.",
+ "diagram": {
+  "title": "Why circuits must be short, and two ways out",
+  "caption": "Errors compound with every gate; mitigation buys a little depth with shots, correction buys a lot with qubits.",
+  "nodes": [
+   {
+    "id": "err",
+    "label": "Gate errors",
+    "sub": "about 0.1–1% per two-qubit gate",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Each gate has a small failure probability. Two-qubit gates are the main source."
+   },
+   {
+    "id": "dec",
+    "label": "Decoherence",
+    "sub": "qubits forget",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "Qubits lose their state over time (T1, T2). Long circuits take long, so more is lost."
+   },
+   {
+    "id": "fid",
+    "label": "Circuit fidelity",
+    "sub": "(1 − p)^gates",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "The chance that no error happened. It decays exponentially with the number of gates."
+   },
+   {
+    "id": "mit",
+    "label": "Error mitigation",
+    "sub": "more shots, smart arithmetic",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "learn",
+    "detail": "Zero-noise extrapolation, readout correction, probabilistic error cancellation. Overhead grows exponentially with circuit size."
+   },
+   {
+    "id": "qec",
+    "label": "Error correction",
+    "sub": "many physical per logical qubit",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Encodes information redundantly and repairs errors continuously. Works when the physical error rate is below a threshold."
+   },
+   {
+    "id": "use",
+    "label": "What can run today",
+    "sub": "shallow circuits",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "apply",
+    "detail": "Roughly: up to a few thousand two-qubit gates with mitigation on the best devices; far more needs error correction."
+   }
+  ],
+  "edges": [
+   {
+    "from": "err",
+    "to": "fid",
+    "label": "compound"
+   },
+   {
+    "from": "dec",
+    "to": "fid",
+    "label": "adds"
+   },
+   {
+    "from": "fid",
+    "to": "use",
+    "label": "limits"
+   },
+   {
+    "from": "mit",
+    "to": "use",
+    "label": "extends a little"
+   },
+   {
+    "from": "qec",
+    "to": "use",
+    "label": "extends a lot"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "err",
+     "dec"
+    ],
+    "text": "Two sources of error: imperfect gates and forgetting."
+   },
+   {
+    "focus": [
+     "err",
+     "dec",
+     "fid"
+    ],
+    "text": "They compound: fidelity falls exponentially with gates.",
+    "edges": [
+     [
+      "err",
+      "fid"
+     ],
+     [
+      "dec",
+      "fid"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "fid",
+     "use"
+    ],
+    "text": "So only shallow circuits give meaningful answers.",
+    "edges": [
+     [
+      "fid",
+      "use"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "mit",
+     "use"
+    ],
+    "text": "Mitigation extends the reach at the cost of shots.",
+    "edges": [
+     [
+      "mit",
+      "use"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "qec",
+     "use"
+    ],
+    "text": "Correction is the scalable fix, at the cost of qubits.",
+    "edges": [
+     [
+      "qec",
+      "use"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Errors compound",
+   "html": "<p>If each two-qubit gate succeeds with probability 1 − p, a circuit with G such gates runs error-free with probability about</p><div class=\"eq\">F ≈ (1 − p)<sup>G</sup> ≈ e<sup>−pG</sup></div><p>With p = 0.1% and G = 1,000: F ≈ 37%. With G = 10,000: F ≈ 0.005%. The useful gate count is about 1/p.</p>"
+  },
+  {
+   "heading": "Mitigation versus correction",
+   "html": "<p><b>Error mitigation</b> estimates noiseless averages from noisy runs (for example, run at deliberately higher noise and extrapolate back to zero). It needs no extra qubits but its shot cost grows exponentially with circuit size. <b>Error correction</b> uses many physical qubits per logical qubit and suppresses errors exponentially once hardware is below the threshold. Mitigation is a bridge; correction is the destination.</p>"
+  },
+  {
+   "heading": "Reading claims carefully",
+   "html": "<p>Ask of any result: How many qubits and two-qubit gates? Hardware or simulator? Which classical baseline, and was it tuned? Does the advantage survive larger sizes and noise? Much published quantum machine learning uses fewer than 20 simulated qubits, a size your laptop handles exactly.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 0,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>With 0.5% error, how deep can a 20-qubit circuit be before fewer than 10% of runs are error-free? What if the error drops to 0.1%?</p>"
+  },
+  {
+   "after": 2,
+   "kind": "research",
+   "title": "Research angle",
+   "html": "<p>'Works on a 4-qubit simulator' tells you little about 100 noisy qubits. Scaling behaviour, not small-scale accuracy, is the research question.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "noisedepth",
+  "intro": "Set the size of a circuit and the gate error, and see how many runs survive without error.",
+  "predict": "With 0.5% gate error, will a 100-qubit, 100-layer circuit give a usable answer?"
+ },
+ "code": [
+  {
+   "title": "How many gates can you afford?",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\nfor p in [0.01, 0.005, 0.001, 0.0001]:\n    G10 = np.log(0.1) / np.log(1 - p)        # gates until only 10% of runs are error-free\n    print(f'error per gate {100*p:5.2f}%: F(1000 gates) = {(1-p)**1000:8.5f},  10% reached after {G10:8.0f} gates')",
+   "explain": "Lowering the error rate tenfold buys ten times more gates: the reason hardware teams chase 'three nines' and beyond.",
+   "expected": "error per gate  1.00%: F(1000 gates) =  0.00004,  10% reached after      229 gates\nerror per gate  0.50%: F(1000 gates) =  0.00665,  10% reached after      459 gates\nerror per gate  0.10%: F(1000 gates) =  0.36770,  10% reached after     2301 gates\nerror per gate  0.01%: F(1000 gates) =  0.90483,  10% reached after    23025 gates"
+  }
+ ],
+ "takeaways": [
+  "Fidelity decays as (1 − p)^gates; useful circuits have about 1/p gates.",
+  "Mitigation costs shots and does not scale; correction costs qubits and does.",
+  "Today's devices are NISQ: shallow circuits only.",
+  "Judge claims by size, hardware, baseline and scaling."
+ ],
+ "quiz": [
+  {
+   "q": "p = 1% per gate, 100 gates. Error-free probability is about…",
+   "options": [
+    "99%",
+    "90%",
+    "37%",
+    "1%"
+   ],
+   "answer": 2,
+   "explain": "0.99¹⁰⁰ ≈ 0.37."
+  },
+  {
+   "q": "Error mitigation primarily costs…",
+   "options": [
+    "More qubits",
+    "More shots",
+    "Nothing",
+    "Colder fridges"
+   ],
+   "answer": 1,
+   "explain": "It trades shots for accuracy."
+  },
+  {
+   "q": "Error correction helps only if…",
+   "options": [
+    "The circuit is shallow",
+    "Physical error is below a threshold",
+    "There is no entanglement",
+    "Shots are unlimited"
+   ],
+   "answer": 1,
+   "explain": "Below threshold, larger codes suppress errors."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Decoherence",
+   "def": "Loss of a qubit's quantum state through interaction with its environment."
+  },
+  {
+   "term": "Fidelity",
+   "def": "A measure of how close the actual state or operation is to the ideal one."
+  },
+  {
+   "term": "Error mitigation",
+   "def": "Techniques that estimate noiseless results from noisy runs using extra circuits and post-processing."
+  },
+  {
+   "term": "Quantum error correction",
+   "def": "Encoding logical qubits in many physical qubits so that errors can be detected and repaired during computation."
+  }
+ ],
+ "resources": [
+  {
+   "title": "Preskill (2018): Quantum computing in the NISQ era and beyond",
+   "url": "https://arxiv.org/abs/1801.00862",
+   "why": "Sets expectations for noisy devices."
+  },
+  {
+   "title": "Cai et al. (2023): Quantum error mitigation",
+   "url": "https://arxiv.org/abs/2210.00921",
+   "why": "Review of mitigation methods and their costs."
+  },
+  {
+   "title": "Google Quantum AI (2024): Quantum error correction below the surface code threshold",
+   "url": "https://arxiv.org/abs/2408.13687",
+   "why": "The experiment showing errors fall as the code grows."
+  }
+ ]
+}

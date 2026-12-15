@@ -1,0 +1,300 @@
+{
+ "id": "1.2",
+ "go": 1,
+ "slug": "qubits-and-superposition",
+ "title": "Qubits and superposition",
+ "minutes": 35,
+ "tag": "Foundations",
+ "systems": [
+  "quantum"
+ ],
+ "summary": "A qubit's state is an arrow on a sphere. Its tilt sets the chance of reading 0 or 1; its phase is invisible to a direct reading but decides how the qubit interferes.",
+ "outcomes": [
+  "write a qubit state with two amplitudes",
+  "compute measurement probabilities from amplitudes",
+  "read tilt and phase on the Bloch sphere",
+  "explain why phase matters although it does not change the chances directly"
+ ],
+ "narration_en": "Picture a globe. The north pole is the state zero and the south pole is the state one. Every other point on the surface is a superposition. The state of a qubit is an arrow from the centre to a point on this globe, called the Bloch sphere. How far the arrow tilts from the north pole sets the chance of reading one: at the equator it is fifty-fifty. The direction around the axis is called the phase. Phase does not change the chance of reading zero or one directly, which makes it easy to forget. But when two paths of a computation meet, their phases decide whether they add or cancel. Mathematically the state is two numbers called amplitudes, and the chance of each outcome is the square of the size of its amplitude. In this module you tilt and turn a qubit and watch the chances follow.",
+ "narration_ar": "تخيّل كرة أرضية. القطب الشمالي هو الحالة صفر والقطب الجنوبي هو الحالة واحد، وكل نقطة أخرى على السطح هي حالة تراكب. حالة الكيوبت سهم من المركز إلى نقطة على هذه الكرة، وتسمى كرة بلوخ. مقدار ميل السهم عن القطب الشمالي يحدد احتمال قراءة واحد، وعند خط الاستواء يكون الاحتمال مناصفة. أما الاتجاه حول المحور فيسمى الطور. الطور لا يغيّر احتمال قراءة الصفر أو الواحد مباشرة، ولذلك يسهل نسيانه، لكن حين يلتقي مساران في الحساب يحدد طوراهما هل يتعاضدان أم يلغي أحدهما الآخر. رياضياً تتكون الحالة من عددين يسميان سعتين، واحتمال كل نتيجة هو مربع مقدار سعتها. ستُميل في هذه الوحدة كيوبتاً وتديره وتراقب الاحتمالات.",
+ "diagram": {
+  "title": "From amplitudes to chances",
+  "caption": "Two amplitudes define the state; squaring their sizes gives the chances; the phase is hidden until paths meet.",
+  "nodes": [
+   {
+    "id": "amp",
+    "label": "Amplitudes α, β",
+    "sub": "the state α|0⟩ + β|1⟩",
+    "x": 140,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "Two complex numbers with |α|² + |β|² = 1. They are the full description of one qubit."
+   },
+   {
+    "id": "ph",
+    "label": "Phase φ",
+    "sub": "angle around the axis",
+    "x": 140,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "quantum",
+    "detail": "The relative angle between α and β. Invisible in a direct reading, decisive in interference."
+   },
+   {
+    "id": "bloch",
+    "label": "Bloch sphere",
+    "sub": "an arrow on a globe",
+    "x": 450,
+    "y": 220,
+    "w": 190,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "A picture of the state: tilt θ from the north pole, turn φ around the axis. α = cos(θ/2), β = e^{iφ} sin(θ/2)."
+   },
+   {
+    "id": "prob",
+    "label": "Probabilities",
+    "sub": "|α|² and |β|²",
+    "x": 760,
+    "y": 110,
+    "w": 170,
+    "h": 64,
+    "sys": "data",
+    "detail": "The Born rule: the chance of reading 0 is |α|², of reading 1 is |β|²."
+   },
+   {
+    "id": "read",
+    "label": "A reading",
+    "sub": "0 or 1, then collapse",
+    "x": 760,
+    "y": 330,
+    "w": 170,
+    "h": 64,
+    "sys": "noise",
+    "detail": "One measurement gives one bit. Afterwards the qubit is in the state you read; the superposition is gone."
+   },
+   {
+    "id": "gate",
+    "label": "Rotations",
+    "sub": "RX, RY, RZ",
+    "x": 450,
+    "y": 440,
+    "w": 170,
+    "h": 64,
+    "sys": "circuit",
+    "detail": "Gates rotate the arrow about the x, y or z axis. RY changes the tilt; RZ changes the phase."
+   }
+  ],
+  "edges": [
+   {
+    "from": "amp",
+    "to": "bloch",
+    "label": "picture"
+   },
+   {
+    "from": "ph",
+    "to": "bloch",
+    "label": "turn"
+   },
+   {
+    "from": "bloch",
+    "to": "prob",
+    "label": "Born rule"
+   },
+   {
+    "from": "prob",
+    "to": "read",
+    "label": "sample"
+   },
+   {
+    "from": "gate",
+    "to": "bloch",
+    "label": "rotate"
+   }
+  ],
+  "tour": [
+   {
+    "focus": [
+     "amp"
+    ],
+    "text": "One qubit = two amplitudes."
+   },
+   {
+    "focus": [
+     "amp",
+     "bloch"
+    ],
+    "text": "Draw them as an arrow on a sphere.",
+    "edges": [
+     [
+      "amp",
+      "bloch"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "gate",
+     "bloch"
+    ],
+    "text": "Gates rotate the arrow.",
+    "edges": [
+     [
+      "gate",
+      "bloch"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "bloch",
+     "prob"
+    ],
+    "text": "The tilt gives the chances (Born rule).",
+    "edges": [
+     [
+      "bloch",
+      "prob"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "prob",
+     "read"
+    ],
+    "text": "A reading returns one bit and collapses the state.",
+    "edges": [
+     [
+      "prob",
+      "read"
+     ]
+    ]
+   },
+   {
+    "focus": [
+     "ph",
+     "bloch"
+    ],
+    "text": "The phase waits for interference.",
+    "edges": [
+     [
+      "ph",
+      "bloch"
+     ]
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "heading": "Amplitudes and the Born rule",
+   "html": "<p>A qubit state is written</p><div class=\"eq\">|ψ⟩ = α|0⟩ + β|1⟩, with |α|² + |β|² = 1</div><p>The <b>Born rule</b> says the chance of reading 0 is |α|² and of reading 1 is |β|². Example: α = √0.75, β = √0.25 gives 75% and 25%.</p>"
+  },
+  {
+   "heading": "The Bloch sphere",
+   "html": "<p>Any one-qubit state can be drawn as an arrow with tilt θ and phase φ:</p><div class=\"eq\">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩, so P(1) = sin²(θ/2)</div><p>θ = 0 is |0⟩, θ = 180° is |1⟩, θ = 90° is an equal superposition. The average of many ±1 readings is ⟨Z⟩ = cos θ.</p>"
+  },
+  {
+   "heading": "Why phase matters",
+   "html": "<p>The states (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 both read 0 or 1 with 50% chance. Yet a Hadamard gate sends the first to |0⟩ and the second to |1⟩ with certainty. The minus sign, a phase of 180°, was there all along. Quantum algorithms are largely the art of placing phases.</p>"
+  }
+ ],
+ "callouts": [
+  {
+   "after": 1,
+   "kind": "try",
+   "title": "Try it",
+   "html": "<p>Set θ = 90°. Now move φ from 0° to 360°. Do the bars move? Remember this when you reach the interference module.</p>"
+  }
+ ],
+ "explorer": {
+  "widget": "qubit",
+  "intro": "Tilt and turn the qubit; the bars show the chances of each reading.",
+  "predict": "At what tilt is the chance of reading 1 exactly 25%?"
+ },
+ "code": [
+  {
+   "title": "One qubit in NumPy",
+   "lang": "python",
+   "runnable": true,
+   "source": "import numpy as np\ntheta, phi = np.radians(60), np.radians(90)\npsi = np.array([np.cos(theta/2), np.exp(1j*phi)*np.sin(theta/2)])\nprobs = np.abs(psi)**2\nprint('amplitudes:', np.round(psi, 3))\nprint('P(0), P(1):', np.round(probs, 3))\nprint('<Z> =', round(probs[0] - probs[1], 3), '= cos(theta) =', round(np.cos(theta), 3))",
+   "explain": "Change phi: the probabilities do not move. Change theta: they do.",
+   "expected": "amplitudes: [0.866+0.j  0.   +0.5j]\nP(0), P(1): [0.75 0.25]\n<Z> = 0.5 = cos(theta) = 0.5"
+  }
+ ],
+ "takeaways": [
+  "A qubit state is two amplitudes; chances are their squared sizes.",
+  "On the Bloch sphere, tilt sets the chances and phase is the turn around the axis.",
+  "P(1) = sin²(θ/2) and ⟨Z⟩ = cos θ.",
+  "Phase is invisible to a direct reading but controls interference."
+ ],
+ "quiz": [
+  {
+   "q": "α = 0.6 and β = 0.8. The chance of reading 1 is…",
+   "options": [
+    "0.36",
+    "0.48",
+    "0.64",
+    "0.8"
+   ],
+   "answer": 2,
+   "explain": "|β|² = 0.64."
+  },
+  {
+   "q": "On the Bloch sphere, an arrow on the equator means…",
+   "options": [
+    "Certainly 0",
+    "Certainly 1",
+    "50/50",
+    "An invalid state"
+   ],
+   "answer": 2,
+   "explain": "θ = 90° gives sin²(45°) = 0.5."
+  },
+  {
+   "q": "Changing only the phase φ changes…",
+   "options": [
+    "P(0)",
+    "P(1)",
+    "Nothing, ever",
+    "How the qubit will interfere later"
+   ],
+   "answer": 3,
+   "explain": "Phase shows up when paths recombine."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Amplitude",
+   "def": "A complex number attached to a basis state; its squared size is a probability."
+  },
+  {
+   "term": "Born rule",
+   "def": "The probability of an outcome is the squared size of its amplitude."
+  },
+  {
+   "term": "Bloch sphere",
+   "def": "A picture of a one-qubit state as an arrow on a unit sphere."
+  },
+  {
+   "term": "Phase",
+   "def": "The angle of an amplitude; relative phases control interference."
+  }
+ ],
+ "resources": [
+  {
+   "title": "IBM Quantum Learning: Basics of quantum information",
+   "url": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information",
+   "why": "A free, careful first course by John Watrous."
+  },
+  {
+   "title": "Nielsen and Chuang: Quantum Computation and Quantum Information",
+   "url": "https://doi.org/10.1017/CBO9780511976667",
+   "why": "The standard textbook; chapter 1 covers qubits."
+  }
+ ]
+}

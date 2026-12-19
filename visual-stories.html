@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual stories · Quantum computing and hybrid QML in three goes</title>
+<meta name="description" content="Seven small animations that explain the core ideas of hybrid quantum machine learning, and three absurd picture-stories for remembering them in order.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261215a">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<script src="assets/js/icons.js?v=20261215a"></script>
+<style>
+.vs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 22px; margin: 18px 0 34px; }
+.vs-card { border: 1px solid var(--line); border-radius: var(--r-m); background: var(--card); padding: 18px 18px 14px; }
+.vs-card h3 { margin-top: 0; }
+.vs-card p { font-size: .97rem; color: var(--ink-soft); }
+.vs-card svg { width: 100%; height: auto; display: block; background: var(--paper-2); border-radius: var(--r-s); }
+.vs-card svg text { font-family: var(--body); font-size: 13px; fill: var(--ink-soft); }
+.vs-card svg text.b { font-weight: 700; fill: var(--ink); }
+.vs-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; font-size: .92rem; }
+.vs-ctl label { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; }
+.vs-ctl input[type=range] { flex: 1; accent-color: var(--water); }
+.vs-ctl output { font-family: var(--mono); font-size: .88rem; color: var(--ink); }
+.vs-ctl .btn { padding: 7px 12px; font-size: .9rem; }
+.s-ink { stroke: var(--ink); } .s-a { stroke: var(--water); } .s-b { stroke: var(--energy); } .s-c { stroke: var(--climate); } .s-l { stroke: var(--line); } .s-m { stroke: var(--muted); }
+.f-ink { fill: var(--ink); } .f-a { fill: var(--water); } .f-b { fill: var(--energy); } .f-c { fill: var(--climate); } .f-g { fill: var(--land); } .f-none { fill: none; }
+.bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: end; height: 170px; padding: 14px 18px 0; background: var(--paper-2); border-radius: var(--r-s); }
+.bars div { background: var(--water); border-radius: 6px 6px 0 0; transition: height .7s ease; min-height: 2px; }
+.barlabels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 6px 18px 0; text-align: center; font-family: var(--mono); font-size: .88rem; }
+.story { border: 1px solid var(--line); border-radius: var(--r-m); padding: 18px; margin: 0 0 26px; background: var(--card); }
+.story h3 { margin-top: 0; }
+.chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; padding: 0; list-style: none; counter-reset: link; }
+.chain li { counter-increment: link; border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 12px 10px; background: var(--paper-2); margin: 0; opacity: .38; transition: opacity .4s, transform .4s, border-color .4s; cursor: pointer; position: relative; }
+.chain li::before { content: counter(link); position: absolute; top: 8px; right: 10px; font: 600 .78rem var(--mono); color: var(--muted); }
+.chain li.on { opacity: 1; border-color: var(--ink-soft); }
+.chain li.now { transform: translateY(-4px) scale(1.03); border-color: var(--energy); background: var(--energy-t); }
+.chain .pic { font-size: 2.6rem; line-height: 1.1; display: inline-block; }
+.chain b { display: block; font-family: var(--display); font-size: 1.02rem; color: var(--ink); }
+.chain i { display: block; font-style: normal; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+.chain span.t { font-size: .88rem; color: var(--ink-soft); display: block; }
+.recall .chain li:not(.seen) b, .recall .chain li:not(.seen) i, .recall .chain li:not(.seen) span.t { filter: blur(7px); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes grow { 50% { transform: scale(1.45); } }
+@keyframes wobble { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes hop { 50% { transform: translateY(-12px); } }
+@keyframes slide { 0% { transform: translate(-10px,-8px); } 100% { transform: translate(10px,8px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .chain li.now .a-spin { animation: spin 1.2s linear infinite; }
+  .chain li.now .a-grow { animation: grow 1.1s ease-in-out infinite; }
+  .chain li.now .a-wobble { animation: wobble .9s ease-in-out infinite; }
+  .chain li.now .a-hop { animation: hop .7s ease-in-out infinite; }
+  .chain li.now .a-slide { animation: slide .9s ease-in-out infinite alternate; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><span class="dots" aria-hidden="true"><i class="c-economy"></i><i class="c-energy"></i><i class="c-land"></i><i class="c-water"></i><i class="c-climate"></i><i class="c-policy"></i></span>Quantum computing and hybrid QML in three goes</a>
+<nav class="nav" aria-label="Main"><a href="go1.html">Foundations</a><a href="go2.html">Build and Implement</a><a href="go3.html">Research Frontier</a><a href="field-guide.html">Field guide</a><a href="models.html">Model atlas</a><a href="concepts.html">Concepts</a><a href="causal-loops.html">Causal loops</a><a href="spiral.html">Concept spiral</a><a href="questions.html">Questions</a><a href="papers.html">Paper studies</a><a href="toolkit.html">Toolkit</a><a href="glossary.html">Glossary</a><button class="iconbtn" id="theme" type="button" aria-label="Switch between light and dark theme">Light / dark</button></nav>
+</div></header>
+<main id="main" class="wrap">
+<header class="gohead go1"><p class="eyebrow"><span class="golevel">All three goes</span> See it, then remember it</p><h1>Visual stories</h1>
+<p class="summary">Seven small animations that explain the core ideas, then three deliberately absurd picture-stories for recalling them in order. Explaining pictures are accurate and plain. Remembering pictures are ridiculous on purpose. Understand first, then memorise.</p></header>
+
+<section><h2>Part 1. Animations that explain</h2>
+<p class="prose">Each animation has the control the real thing has. Move it, predict what will happen, then check.</p>
+<div class="vs-grid">
+
+<div class="vs-card"><h3>1. Amplitudes are arrows, and arrows can cancel</h3>
+<p>Two amplitudes of equal size are added tip to tail. Turn the second one. When they point the same way the chance is highest; when they point opposite ways the chance is zero. Probabilities alone can never cancel like this.</p>
+<svg id="v1" viewBox="0 0 640 240" role="img" aria-label="Two arrows added tip to tail, with a bar showing the resulting chance"></svg>
+<div class="vs-ctl"><label>Turn of second arrow <input id="v1r" type="range" min="0" max="360" value="60"></label><output id="v1o"></output><button class="btn quiet" id="v1p" type="button">Play</button></div></div>
+
+<div class="vs-card"><h3>2. A gate is a turn of the globe</h3>
+<p>A rotation gate tilts the qubit away from the north pole (state 0) toward the south pole (state 1). The tilt angle is the dial that training adjusts. Watch the odds and the average follow it smoothly.</p>
+<svg id="v2" viewBox="0 0 640 260" role="img" aria-label="A side view of the Bloch sphere with a movable state and bars for the chance of 0 and 1"></svg>
+<div class="vs-ctl"><label>Tilt angle <input id="v2r" type="range" min="0" max="180" value="106"></label><output id="v2o"></output></div></div>
+
+<div class="vs-card"><h3>3. Two gates make an entangled pair</h3>
+<p>Four bars show the amplitudes for 00, 01, 10 and 11. A Hadamard on the first qubit splits the weight. A CNOT then moves it so only 00 and 11 remain: the two readings always match.</p>
+<div class="bars" id="v3b" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+<div class="barlabels"><span>00</span><span>01</span><span>10</span><span>11</span></div>
+<div class="vs-ctl"><button class="btn" id="v3n" type="button">Apply next gate</button><button class="btn quiet" id="v3x" type="button">Reset</button><output id="v3o" aria-live="polite"></output></div></div>
+
+<div class="vs-card"><h3>4. One shot is noise, many shots are an answer</h3>
+<p>Each run returns +1 or −1 at random. The true average here is −0.28. Watch the running average wander, then settle. Four times the shots only halves the wobble.</p>
+<svg id="v4" viewBox="0 0 640 220" role="img" aria-label="A running average converging toward minus 0.28 as shots accumulate"></svg>
+<div class="vs-ctl"><button class="btn" id="v4g" type="button">Take 1,000 shots</button><output id="v4o" aria-live="polite"></output></div></div>
+
+<div class="vs-card"><h3>5. The parameter-shift rule</h3>
+<p>The circuit's output is a cosine wave in the dial angle. Run it a quarter turn ahead and a quarter turn behind. Half the difference is the exact slope at the middle, drawn here as the tangent line.</p>
+<svg id="v5" viewBox="0 0 640 240" role="img" aria-label="A cosine curve with two shifted evaluation points and the tangent at the middle point"></svg>
+<div class="vs-ctl"><label>Dial angle <input id="v5r" type="range" min="-0.5" max="4.6" step="0.01" value="1"></label><output id="v5o"></output></div></div>
+
+<div class="vs-card"><h3>6. Train one qubit</h3>
+<p>The model is cos θ and the target is −1, so the loss is (cos θ + 1)². Each step moves the marble against the slope. Raise the learning rate past about 1 and watch it overshoot.</p>
+<svg id="v6" viewBox="0 0 640 240" role="img" aria-label="A marble stepping down a loss curve toward its minimum"></svg>
+<div class="vs-ctl"><label>Learning rate <input id="v6r" type="range" min="0.05" max="1.6" step="0.05" value="0.3"></label><button class="btn" id="v6s" type="button">Step</button><button class="btn quiet" id="v6p" type="button">Play</button><button class="btn quiet" id="v6x" type="button">Reset</button><output id="v6o" aria-live="polite"></output></div></div>
+
+<div class="vs-card"><h3>7. The barren plateau</h3>
+<p>For deep, random-looking circuits the typical slope shrinks by about a factor of 1.4 for each added qubit. Add qubits and the landscape flattens until only a narrow well is left. The shots needed to feel the slope double each time.</p>
+<svg id="v7" viewBox="0 0 640 220" role="img" aria-label="A loss landscape that flattens as the number of qubits grows"></svg>
+<div class="vs-ctl"><label>Qubits <input id="v7r" type="range" min="2" max="30" value="4"></label><output id="v7o"></output></div></div>
+
+</div></section>
+
+<section><h2>Part 2. Stories that remember</h2>
+<p class="prose">Each story chains the key terms of one layer in order. Press <b>Play story</b> and see each link in your mind for a few seconds. Then press <b>Recall mode</b>, which blurs the words, and rebuild the chain forwards and backwards from the pictures alone, tapping a card to check. Swap any image for one of your own; yours will stick better.</p>
+<div id="stories"></div>
+<div class="callout try"><h4>How to review</h4><p>Replay the three stories from memory after one day, three days, one week and one month. Recall first, then check. Rereading first feels productive and teaches little.</p></div>
+</section>
+
+<section><h2>Where this fits</h2>
+<p class="prose">The explaining animations follow the order of <a href="go1.html">Foundations</a> and <a href="go2.html">Build and Implement</a>. For exact definitions see the <a href="glossary.html">Glossary</a>; for the limits of what these small pictures show, see the <a href="field-guide.html">Field guide</a>.</p>
+</section>
+</main>
+<footer class="site"><div class="wrap small muted">An open course on quantum computing and hybrid quantum machine learning, taught in three goes. The animations on this page are exact small-scale calculations or rules of thumb with illustrative numbers; they teach the ideas and are not hardware results. The barren-plateau scaling shown is the typical behaviour of deep random circuits, not a law for every circuit. Independent teaching material by Syed Masiur Rahman (KFUPM).</div></footer>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(svg, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function set(e, attrs) { for (var k in attrs) e.setAttribute(k, attrs[k]); }
+  function fmt(x, d) { var s = x.toFixed(d == null ? 2 : d); return (x < 0 ? '\u2212' : '') + s.replace('-', ''); }
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function marker(svg, id, cls) {
+    var defs = el(svg, 'defs', {});
+    var m = document.createElementNS(NS, 'marker');
+    set(m, { id: id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+    var p = document.createElementNS(NS, 'path'); set(p, { d: 'M0 0L10 5L0 10z', 'class': cls });
+    m.appendChild(p); defs.appendChild(m); svg.appendChild(defs);
+  }
+
+  /* 1. interference */
+  (function () {
+    var s = $('v1'), r = $('v1r'), o = $('v1o'), btn = $('v1p'), L = 70, ox = 150, oy = 130, timer = null;
+    marker(s, 'v1a', 'f-a'); marker(s, 'v1b', 'f-b'); marker(s, 'v1c', 'f-ink');
+    el(s, 'text', { x: 24, y: 28, 'class': 'b' }, 'Add the arrows');
+    el(s, 'text', { x: 430, y: 28, 'class': 'b' }, 'Resulting chance');
+    var a1 = el(s, 'line', { x1: ox, y1: oy, x2: ox + L, y2: oy, 'class': 's-a', 'stroke-width': 3, 'marker-end': 'url(#v1a)' });
+    var a2 = el(s, 'line', { 'class': 's-b', 'stroke-width': 3, 'marker-end': 'url(#v1b)' });
+    var sum = el(s, 'line', { 'class': 's-ink', 'stroke-width': 2, 'stroke-dasharray': '6 4', 'marker-end': 'url(#v1c)' });
+    el(s, 'circle', { cx: ox, cy: oy, r: 3, 'class': 'f-ink' });
+    el(s, 'text', { x: 24, y: 222 }, 'solid: the two amplitudes · dashed: their sum');
+    el(s, 'rect', { x: 450, y: 50, width: 70, height: 150, 'class': 'f-none s-l', 'stroke-width': 1.5 });
+    var bar = el(s, 'rect', { x: 450, width: 70, 'class': 'f-g' });
+    var pct = el(s, 'text', { x: 485, y: 222, 'text-anchor': 'middle', 'class': 'b' });
+    function draw() {
+      var d = +r.value, t = d * Math.PI / 180, x2 = ox + L + L * Math.cos(t), y2 = oy - L * Math.sin(t);
+      set(a2, { x1: ox + L, y1: oy, x2: x2, y2: y2 });
+      set(sum, { x1: ox, y1: oy, x2: x2, y2: y2, visibility: Math.hypot(x2 - ox, y2 - oy) < 8 ? 'hidden' : 'visible' });
+      var p = Math.pow(Math.cos(t / 2), 2);
+      set(bar, { y: 200 - 150 * p, height: 150 * p });
+      pct.textContent = Math.round(p * 100) + '%';
+      o.textContent = d + '\u00b0 apart';
+    }
+    r.addEventListener('input', draw);
+    btn.addEventListener('click', function () {
+      if (timer) { clearInterval(timer); timer = null; btn.textContent = 'Play'; return; }
+      btn.textContent = 'Pause';
+      timer = setInterval(function () { r.value = (+r.value + 2) % 361; draw(); }, 40);
+    });
+    draw();
+  })();
+
+  /* 2. globe and dial */
+  (function () {
+    var s = $('v2'), r = $('v2r'), o = $('v2o'), cx = 150, cy = 132, R = 92;
+    marker(s, 'v2a', 'f-a');
+    el(s, 'circle', { cx: cx, cy: cy, r: R, 'class': 'f-none s-m', 'stroke-width': 1.5 });
+    el(s, 'ellipse', { cx: cx, cy: cy, rx: R, ry: 22, 'class': 'f-none s-l', 'stroke-dasharray': '4 4' });
+    el(s, 'line', { x1: cx, y1: cy - R, x2: cx, y2: cy + R, 'class': 's-l' });
+    el(s, 'text', { x: cx, y: 26, 'text-anchor': 'middle', 'class': 'b' }, '0: north pole');
+    el(s, 'text', { x: cx, y: 250, 'text-anchor': 'middle', 'class': 'b' }, '1: south pole');
+    var arrow = el(s, 'line', { x1: cx, y1: cy, 'class': 's-a', 'stroke-width': 3, 'marker-end': 'url(#v2a)' });
+    el(s, 'text', { x: 330, y: 40, 'class': 'b' }, 'Chance of reading');
+    el(s, 'text', { x: 330, y: 84 }, '0');
+    el(s, 'text', { x: 330, y: 124 }, '1');
+    el(s, 'rect', { x: 350, y: 68, width: 220, height: 22, 'class': 'f-none s-l' });
+    el(s, 'rect', { x: 350, y: 108, width: 220, height: 22, 'class': 'f-none s-l' });
+    var b0 = el(s, 'rect', { x: 350, y: 68, height: 22, 'class': 'f-a' });
+    var b1 = el(s, 'rect', { x: 350, y: 108, height: 22, 'class': 'f-b' });
+    var t0 = el(s, 'text', { x: 578, y: 84 }), t1 = el(s, 'text', { x: 578, y: 124 });
+    el(s, 'text', { x: 330, y: 176, 'class': 'b' }, 'Average of Z (the model output)');
+    el(s, 'line', { x1: 350, y1: 206, x2: 570, y2: 206, 'class': 's-m', 'stroke-width': 1.5 });
+    el(s, 'text', { x: 350, y: 232, 'text-anchor': 'middle' }, '\u22121');
+    el(s, 'text', { x: 460, y: 232, 'text-anchor': 'middle' }, '0');
+    el(s, 'text', { x: 570, y: 232, 'text-anchor': 'middle' }, '+1');
+    var dot = el(s, 'circle', { cy: 206, r: 8, 'class': 'f-c' });
+    function draw() {
+      var d = +r.value, t = d * Math.PI / 180, p0 = Math.pow(Math.cos(t / 2), 2), z = Math.cos(t);
+      set(arrow, { x2: cx + (R - 6) * Math.sin(t), y2: cy - (R - 6) * Math.cos(t) });
+      set(b0, { width: 220 * p0 }); set(b1, { width: 220 * (1 - p0) });
+      t0.textContent = Math.round(p0 * 100) + '%'; t1.textContent = Math.round((1 - p0) * 100) + '%';
+      set(dot, { cx: 460 + 110 * z });
+      o.textContent = '\u03b8 = ' + d + '\u00b0, average = ' + fmt(z);
+    }
+    r.addEventListener('input', draw); draw();
+  })();
+
+  /* 3. Bell pair stepper */
+  (function () {
+    var bars = $('v3b').children, o = $('v3o'), stage = 0;
+    var S = [
+      { a: [1, 0, 0, 0], t: 'Start: both qubits at 0, so certainly 00.' },
+      { a: [0.707, 0, 0.707, 0], t: 'After the Hadamard on qubit 1: half 00, half 10.' },
+      { a: [0.707, 0, 0, 0.707], t: 'After the CNOT: half 00, half 11. The readings always match.' }
+    ];
+    function draw() {
+      var st = S[stage];
+      for (var i = 0; i < 4; i++) bars[i].style.height = (st.a[i] * 150) + 'px';
+      o.textContent = st.t;
+      $('v3n').disabled = stage === 2;
+    }
+    $('v3n').addEventListener('click', function () { if (stage < 2) { stage++; draw(); } });
+    $('v3x').addEventListener('click', function () { stage = 0; draw(); });
+    draw();
+  })();
+
+  /* 4. shots */
+  (function () {
+    var s = $('v4'), o = $('v4o'), x0 = 50, x1 = 620, yT = 30, yB = 190, N = 1000, mean = -0.28, busy = false;
+    function Y(m) { return yB - (m + 1) / 2 * (yB - yT); }
+    el(s, 'line', { x1: x0, y1: Y(0), x2: x1, y2: Y(0), 'class': 's-l' });
+    el(s, 'line', { x1: x0, y1: Y(mean), x2: x1, y2: Y(mean), 'class': 's-c', 'stroke-dasharray': '6 4', 'stroke-width': 1.5 });
+    el(s, 'text', { x: 44, y: Y(1) + 4, 'text-anchor': 'end' }, '+1');
+    el(s, 'text', { x: 44, y: Y(0) + 4, 'text-anchor': 'end' }, '0');
+    el(s, 'text', { x: 44, y: Y(-1) + 4, 'text-anchor': 'end' }, '\u22121');
+    el(s, 'text', { x: x1, y: Y(mean) + 18, 'text-anchor': 'end' }, 'true average \u22120.28');
+    el(s, 'text', { x: x1, y: 212, 'text-anchor': 'end' }, '1,000 shots');
+    var line = el(s, 'polyline', { 'class': 'f-none s-a', 'stroke-width': 2, points: '' });
+    function run() {
+      if (busy) return; busy = true;
+      var n = 0, sum = 0, pts = [];
+      function tick() {
+        for (var k = 0; k < (calm ? N : 8) && n < N; k++) {
+          sum += Math.random() < 0.36 ? 1 : -1; n++;
+          pts.push((x0 + (x1 - x0) * n / N).toFixed(1) + ',' + Y(sum / n).toFixed(1));
+        }
+        line.setAttribute('points', pts.join(' '));
+        o.textContent = n + ' shots, running average ' + fmt(sum / n, 3);
+        if (n < N) requestAnimationFrame(tick); else busy = false;
+      }
+      tick();
+    }
+    $('v4g').addEventListener('click', run);
+    o.textContent = 'Press the button to start.';
+  })();
+
+  /* 5. parameter shift */
+  (function () {
+    var s = $('v5'), r = $('v5r'), o = $('v5o'), H = Math.PI / 2;
+    function X(t) { return 40 + (t + 2.2) / 8.6 * 580; }
+    function Y(v) { return 124 - 70 * v; }
+    el(s, 'line', { x1: 40, y1: Y(0), x2: 620, y2: Y(0), 'class': 's-l' });
+    var d = '';
+    for (var t = -2.2; t <= 6.4; t += 0.05) d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(Math.cos(t)).toFixed(1);
+    el(s, 'path', { d: d, 'class': 'f-none s-m', 'stroke-width': 2 });
+    var dropA = el(s, 'line', { 'class': 's-a', 'stroke-dasharray': '4 4' }), dropB = el(s, 'line', { 'class': 's-a', 'stroke-dasharray': '4 4' });
+    var tan = el(s, 'line', { 'class': 's-c', 'stroke-width': 2.5 });
+    var pa = el(s, 'circle', { r: 6, 'class': 'f-a' }), pb = el(s, 'circle', { r: 6, 'class': 'f-a' });
+    var pm = el(s, 'circle', { r: 6, 'class': 'f-c' });
+    el(s, 'text', { x: 40, y: 226 }, 'blue: the two circuit runs · red: the point and its tangent');
+    function draw() {
+      var t = +r.value, fa = Math.cos(t - H), fb = Math.cos(t + H), f = Math.cos(t), g = (fb - fa) / 2;
+      set(pa, { cx: X(t - H), cy: Y(fa) }); set(pb, { cx: X(t + H), cy: Y(fb) }); set(pm, { cx: X(t), cy: Y(f) });
+      set(dropA, { x1: X(t - H), y1: Y(fa), x2: X(t - H), y2: Y(0) });
+      set(dropB, { x1: X(t + H), y1: Y(fb), x2: X(t + H), y2: Y(0) });
+      set(tan, { x1: X(t - 0.7), y1: Y(f - 0.7 * g), x2: X(t + 0.7), y2: Y(f + 0.7 * g) });
+      o.textContent = '(' + fmt(fb, 3) + ' \u2212 ' + fmt(fa, 3).replace('\u2212', '(\u2212') + (fa < 0 ? ')' : '') + ') / 2 = ' + fmt(g, 3) + ' ;  true slope \u2212sin \u03b8 = ' + fmt(-Math.sin(t), 3);
+    }
+    r.addEventListener('input', draw); draw();
+  })();
+
+  /* 6. train one qubit */
+  (function () {
+    var s = $('v6'), r = $('v6r'), o = $('v6o'), th, step, timer = null, trail = [];
+    function X(t) { return 50 + (t + 0.4) / 7.2 * 560; }
+    function Y(L) { return 200 - L / 4 * 160; }
+    function loss(t) { return Math.pow(Math.cos(t) + 1, 2); }
+    el(s, 'line', { x1: 50, y1: 200, x2: 610, y2: 200, 'class': 's-l' });
+    var d = '';
+    for (var t = -0.4; t <= 6.8; t += 0.04) d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(loss(t)).toFixed(1);
+    el(s, 'path', { d: d, 'class': 'f-none s-m', 'stroke-width': 2 });
+    el(s, 'line', { x1: X(Math.PI), y1: 200, x2: X(Math.PI), y2: 212, 'class': 's-ink' });
+    el(s, 'text', { x: X(Math.PI), y: 228, 'text-anchor': 'middle' }, 'half turn: loss 0');
+    el(s, 'text', { x: 50, y: 24, 'class': 'b' }, 'Loss');
+    var g = el(s, 'g', {});
+    var ball = el(s, 'circle', { r: 9, 'class': 'f-c' });
+    function draw() {
+      while (g.firstChild) g.removeChild(g.firstChild);
+      trail.forEach(function (p) { el(g, 'circle', { cx: X(p), cy: Y(loss(p)), r: 3.5, 'class': 'f-b' }); });
+      var shown = Math.max(-0.4, Math.min(6.8, th));
+      set(ball, { cx: X(shown), cy: Y(loss(shown)) - 9 });
+      o.textContent = 'step ' + step + ': \u03b8 = ' + fmt(th, 3) + ', output ' + fmt(Math.cos(th), 3) + ', loss ' + fmt(loss(th), 3);
+    }
+    function reset() { th = 1; step = 0; trail = []; stop(); draw(); }
+    function one() {
+      var grad = 2 * (Math.cos(th) + 1) * ((Math.cos(th + Math.PI / 2) - Math.cos(th - Math.PI / 2)) / 2);
+      trail.push(th); if (trail.length > 40) trail.shift();
+      th = th - (+r.value) * grad; step++; draw();
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } $('v6p').textContent = 'Play'; }
+    $('v6s').addEventListener('click', one);
+    $('v6x').addEventListener('click', reset);
+    $('v6p').addEventListener('click', function () {
+      if (timer) { stop(); return; }
+      $('v6p').textContent = 'Pause';
+      timer = setInterval(function () { one(); if (step >= 60 || loss(th) < 1e-5) stop(); }, 450);
+    });
+    reset();
+  })();
+
+  /* 7. barren plateau */
+  (function () {
+    var s = $('v7'), r = $('v7r'), o = $('v7o');
+    el(s, 'text', { x: 24, y: 26, 'class': 'b' }, 'Loss landscape seen by the optimizer');
+    var path = el(s, 'path', { 'class': 'f-none s-ink', 'stroke-width': 2 });
+    el(s, 'text', { x: 470, y: 206, 'text-anchor': 'middle' }, 'the answer');
+    function big(n) {
+      var v = Math.pow(2, n);
+      if (v < 1e3) return String(Math.round(v));
+      if (v < 1e6) return (v / 1e3).toFixed(0) + ' thousand';
+      if (v < 1e9) return (v / 1e6).toFixed(0) + ' million';
+      return (v / 1e9).toFixed(1) + ' billion';
+    }
+    function draw() {
+      var n = +r.value, A = 62 * Math.pow(2, -(n - 2) / 2), d = '', base = 110;
+      for (var x = 30; x <= 610; x += 4) {
+        var y = base - A * Math.sin((x - 30) / 46) * Math.cos((x - 30) / 113);
+        var w = Math.exp(-Math.pow((x - 470) / 9, 2)) * 70;
+        d += (d ? 'L' : 'M') + x + ' ' + (y + w).toFixed(1);
+      }
+      path.setAttribute('d', d);
+      o.textContent = n + ' qubits: typical slope about ' + Math.pow(2, -n / 2).toExponential(1).replace('e-', ' \u00d7 10^\u2212') + ', shots to feel it about ' + big(n);
+    }
+    r.addEventListener('input', draw); draw();
+  })();
+
+  /* stories */
+  (function () {
+    var DATA = [
+      { title: 'Story 1. The maths', links: [
+        ['\ud83e\ude70', 'a-spin', 'Letter i in ballet shoes', 'complex number', 'A giant letter i pirouettes a quarter turn. Two turns and it faces backwards.'],
+        ['\ud83d\udd26', 'a-wobble', 'Shadow', 'inner product', 'Its shadow falls across the next thing. Long shadow: alike. No shadow: strangers.'],
+        ['\ud83d\udeb2', 'a-spin', 'Unicycle', 'unitary', 'A unicycle that spins wildly but never grows.'],
+        ['\ud83e\uddd9', 'a-hop', 'Hermit', 'Hermitian', 'Its rider, a hermit, answers every question by shouting a real number.'],
+        ['\ud83e\udd85', 'a-grow', 'Eagle', 'eigenvector', 'An eagle lands on his head and refuses to turn. It only puffs up bigger.'],
+        ['\u26fa', 'a-grow', 'Tent', 'tensor product', 'In its claws, a tent that doubles in size whenever someone crawls in.'],
+        ['\u27e8 \u27e9', 'a-wobble', 'Bracket', 'bra and ket', 'Inside, a giant bracket snaps in two, then clicks back into one glowing number.'],
+        ['\ud83e\udd55', 'a-slide', 'Square carrot', 'error is 1 over root N', 'A hundred ants heave a square carrot and move it only ten steps.'],
+        ['\ud83e\udd21', 'a-slide', 'Clown shoes in fog', 'gradient descent', 'They follow a blindfolded walker in clown shoes, shuffling downhill.']
+      ] },
+      { title: 'Story 2. The quantum core', links: [
+        ['\ud83c\udfb1', 'a-wobble', 'Bitten cue', 'qubit', 'A pool cue with a bite out of it wobbles between pockets marked 0 and 1.'],
+        ['\ud83e\uddca', 'a-spin', 'Block-of-ice globe', 'Bloch sphere', 'It balances on a block of ice carved into a globe, a penguin at each pole.'],
+        ['\ud83c\udf5c', 'a-wobble', 'Tangled noodles', 'entanglement', 'Noodles leap off the globe and tangle two swimmers together.'],
+        ['\ud83d\udeaa', 'a-wobble', 'Gate with a dial', 'gates and rotations', 'They crash through a garden gate with a huge volume dial bolted on.'],
+        ['\ud83d\udccf', 'a-hop', 'Ruler', 'measurement', 'A giant ruler slams down on the gate and shows a single mark.'],
+        ['\ud83c\udfbc', 'a-slide', 'Sheet music', 'circuit', 'It lands across two long strings of sheet music, played left to right.'],
+        ['\ud83c\udf00', 'a-spin', 'Spinning top', 'noise', 'The music is played on a spinning top that slows down, shedding tiny dials.']
+      ] },
+      { title: 'Story 3. The hybrid loop', links: [
+        ['\ud83d\udcfb', 'a-wobble', 'Old radio', 'hybrid loop', 'An old radio with dials: listen, turn, listen again.'],
+        ['\u2709\ufe0f', 'a-hop', 'Envelope', 'encoding', 'It spits out a giant envelope stuffed with your data.'],
+        ['\ud83d\udc1c', 'a-wobble', 'Ants sit', 'ansatz', 'Thousands of ants sit on the envelope, each turning a tiny dial.'],
+        ['\ud83d\udedd', 'a-slide', 'Slide', 'parameter shift', 'A price tag shoots down a slide, lurching a quarter turn left, then right.'],
+        ['\ud83d\udc5e', 'a-slide', 'Adam in clown shoes', 'optimizer', 'It lands in the arms of Adam, who walks carefully downhill.'],
+        ['\ud83c\udfa9', 'a-hop', 'Baron on a plate', 'barren plateau', 'He steps onto an endless flat plate where a baron rolls a marble that will not move.'],
+        ['\ud83c\udf96\ufe0f', 'a-wobble', 'Colonel', 'kernel', 'A colonel holds two envelopes to the light and barks how alike they are.'],
+        ['\u26f0\ufe0f', 'a-grow', 'Valley', 'VQE', 'Then he kicks the marble into the deepest valley: the lowest energy.']
+      ] }
+    ];
+    var host = $('stories');
+    DATA.forEach(function (st) {
+      var box = document.createElement('div'); box.className = 'story';
+      var h = document.createElement('h3'); h.textContent = st.title; box.appendChild(h);
+      var ol = document.createElement('ol'); ol.className = 'chain';
+      st.links.forEach(function (k) {
+        var li = document.createElement('li'); li.className = 'on'; li.tabIndex = 0;
+        var pic = document.createElement('span'); pic.className = 'pic ' + k[1]; pic.textContent = k[0]; pic.setAttribute('aria-hidden', 'true');
+        var b = document.createElement('b'); b.textContent = k[2];
+        var i = document.createElement('i'); i.textContent = 'stands for: ' + k[3];
+        var t = document.createElement('span'); t.className = 't'; t.textContent = k[4];
+        li.appendChild(pic); li.appendChild(b); li.appendChild(i); li.appendChild(t);
+        function reveal() { li.classList.add('seen'); }
+        li.addEventListener('click', reveal);
+        li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reveal(); } });
+        ol.appendChild(li);
+      });
+      box.appendChild(ol);
+      var ctl = document.createElement('div'); ctl.className = 'vs-ctl';
+      var play = document.createElement('button'); play.className = 'btn'; play.type = 'button'; play.textContent = 'Play story';
+      var rec = document.createElement('button'); rec.className = 'btn quiet'; rec.type = 'button'; rec.textContent = 'Recall mode';
+      ctl.appendChild(play); ctl.appendChild(rec); box.appendChild(ctl);
+      var items = ol.children, timer = null;
+      function clear() { for (var j = 0; j < items.length; j++) items[j].classList.remove('now'); }
+      play.addEventListener('click', function () {
+        if (timer) { clearInterval(timer); timer = null; clear(); for (var j = 0; j < items.length; j++) items[j].classList.add('on'); play.textContent = 'Play story'; return; }
+        box.classList.remove('recall'); rec.textContent = 'Recall mode';
+        for (var j = 0; j < items.length; j++) items[j].classList.remove('on');
+        var n = 0; play.textContent = 'Stop';
+        function next() {
+          clear();
+          if (n >= items.length) { clearInterval(timer); timer = null; play.textContent = 'Play story'; return; }
+          items[n].classList.add('on', 'now'); n++;
+        }
+        next(); timer = setInterval(next, 3200);
+      });
+      rec.addEventListener('click', function () {
+        var on = box.classList.toggle('recall');
+        for (var j = 0; j < items.length; j++) { items[j].classList.remove('seen'); items[j].classList.add('on'); }
+        rec.textContent = on ? 'Show words' : 'Recall mode';
+      });
+      host.appendChild(box);
+    });
+  })();
+})();
+</script>
+<script src="assets/js/diagrams.js?v=20261215a"></script><script src="assets/js/core.js?v=20261215a"></script><script src="assets/js/widgets.js?v=20261215a"></script><script src="assets/js/widgets2.js?v=20261215a"></script><script src="assets/js/site.js?v=20261215a"></script><script src="assets/js/challenges.js?v=20261215a"></script>
+</body></html>
